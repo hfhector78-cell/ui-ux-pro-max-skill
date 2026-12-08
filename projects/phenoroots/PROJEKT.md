@@ -51,17 +51,15 @@ Beim Anlegen der Links:
 
 **Nicht auf die Seite:** Seedstarter, Rootmachine (Prototypen), alte Aktionen („10 Samen gratis“, „50 Stück/Monat“), Aironix-Leasing (am 08.12. entfernt).
 
-**Bilder (aus Instagram, noch hochladen → `site/img/`):**
-- `phenoroots_aironix_volle-kontrolle.jpg`, `_technik.jpg`, `_farben.jpg`, `_launch.jpg` → Aironix-Karte
-- `phenoroots_pokal_sueddeutscher-cup.jpg`, `phenoroots_pokale_kaliseeds-cup.jpg` → Auszeichnungen
-- `phenoroots_wurzel_kopfbild.jpg` → Kopfbild
-- Logo-Original und GreenCut-Foto → von Kevin
+**Bilder:** In `site/img/` liegen das Phenoroots-Logo (hell, freigestellt), das Phenoroots-Zeichen im Kopf, das Aironix-Zeichen und eine Aironix-Galerie (blau, grün, schwarz, Vorder- und Seitenansicht).
+Bewusst nicht verwendet: das Foto mit Pflanzen im System (Cannabis-Bezug, Risiko bei KCanG § 6 und bei PayPal/Stripe) und die Unboxing-Grafik (Fremdmarke „Easy Growing“, Textgrafik).
+Fehlt noch: Pokal-Fotos (Süddeutscher Cup, Kaliseeds Cup), GreenCut-Foto.
 
 | Was | Wo | Von wem |
 |---|---|---|
 | Inhaber-Name, ladungsfähige Anschrift, Telefon | Impressum, Datenschutz, AGB, Widerruf | Kevin |
 | USt-ID (oder Kleinunternehmer § 19 UStG, dann „inkl. MwSt.“ im Shop ändern) | Impressum, Shop | Kevin |
-| Aironix: Varianten und Preise, Namen der 5 Farben | Shop | Kevin |
+| Aironix: Varianten und Preise, Namen der 5 Farben (auf den Fotos: blau, grün, schwarz – welche 2 fehlen?) | Shop | Kevin |
 | Download-Link LPA-Ratgeber (PDF in `site/` legen oder externer Link) | Shop | Kevin |
 | GreenCut: Beschreibung, Preis, Foto, Hersteller | Shop | Kevin |
 | Lieferzeit, Versandkosten, Lieferländer, Versanddienstleister | Shop, AGB, Datenschutz | Kevin |

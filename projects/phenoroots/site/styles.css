@@ -17,7 +17,7 @@ a:hover{color:#E6C27A}
 .skip:focus{left:1rem;top:1rem;z-index:99;background:var(--gold);color:var(--gold-ink);padding:.6rem 1rem;border-radius:8px}
 .wrap{width:min(var(--max),100% - 2.5rem);margin-inline:auto}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;letter-spacing:-.01em;margin:0 0 .6em}
-h1{font-size:clamp(2.4rem,6.5vw,5rem);hyphens:auto;overflow-wrap:break-word}
+h1{font-size:clamp(2.2rem,5.2vw,3.9rem);hyphens:manual;overflow-wrap:break-word}
 h2{font-size:clamp(2rem,4vw,3rem)}
 h3{font-size:1.5rem}
 p{margin:0 0 1em}
@@ -31,7 +31,7 @@ p{margin:0 0 1em}
 .site-header{position:sticky;top:0;z-index:20;background:rgba(14,20,17,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:68px}
 .brand{display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;font:600 1.35rem var(--serif)}
-.brand svg{width:28px;height:28px}
+.brand img{height:40px;width:auto}
 .nav ul{display:flex;gap:1.4rem;list-style:none;margin:0;padding:0}
 .nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem}
 .nav ul a:hover{color:var(--text)}
@@ -121,3 +121,15 @@ form.revoke input:focus,form.revoke textarea:focus{border-color:var(--gold);outl
 .features li{font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:.3rem .75rem;color:var(--text)}
 .btn-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto}
 .card .btn-row .btn{margin-top:0}
+
+.hero-art img{width:62%;height:auto}
+.gallery{margin-bottom:1.5rem}
+.gallery-main{position:relative;aspect-ratio:4/3;border-radius:12px;background:radial-gradient(circle at 50% 40%,#F4F5F2 0%,#DCE0DB 100%);overflow:hidden}
+.gallery-main img{position:absolute;inset:1rem;width:calc(100% - 2rem);height:calc(100% - 2rem);object-fit:contain}
+.gallery-thumbs{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.gallery-thumbs button{width:56px;height:56px;padding:4px;border-radius:10px;border:2px solid transparent;background:#DCE0DB;cursor:pointer;transition:border-color .2s ease}
+.gallery-thumbs button img{width:100%;height:100%;object-fit:contain}
+.gallery-thumbs button[aria-pressed="true"]{border-color:var(--gold)}
+.gallery-thumbs button:hover{border-color:#8A7A50}
+.product-title{display:flex;align-items:center;gap:.6rem}
+.product-title img{height:34px;width:auto}
