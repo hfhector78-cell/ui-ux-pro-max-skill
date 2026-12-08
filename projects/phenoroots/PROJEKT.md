@@ -45,22 +45,30 @@ Beim Anlegen der Links:
 - Bei PayPal einen Zahlungslink pro Variante anlegen, Versand einrechnen.
 - Danach in `site/index.html` die Buttons „Bezahllink folgt“ ersetzen durch `<a class="btn btn-gold" href="LINK">Weiter zur Bezahlung</a>`.
 
-## 4. Platzhalter (gelb markiert, `class="todo"`)
+## 4. Inhalte und Platzhalter (gelb markiert, `class="todo"`)
+
+**Schon eingebaut:** Hero-Text, Aironix-Beschreibung und Ausstattung, Hersteller Aironix = Phenoroots, alle 6 Auszeichnungen.
+
+**Nicht auf die Seite:** Seedstarter, Rootmachine (Prototypen), alte Aktionen („10 Samen gratis“, „50 Stück/Monat“), Aironix-Leasing (am 08.12. entfernt).
+
+**Bilder (aus Instagram, noch hochladen → `site/img/`):**
+- `phenoroots_aironix_volle-kontrolle.jpg`, `_technik.jpg`, `_farben.jpg`, `_launch.jpg` → Aironix-Karte
+- `phenoroots_pokal_sueddeutscher-cup.jpg`, `phenoroots_pokale_kaliseeds-cup.jpg` → Auszeichnungen
+- `phenoroots_wurzel_kopfbild.jpg` → Kopfbild
+- Logo-Original und GreenCut-Foto → von Kevin
 
 | Was | Wo | Von wem |
 |---|---|---|
 | Inhaber-Name, ladungsfähige Anschrift, Telefon | Impressum, Datenschutz, AGB, Widerruf | Kevin |
-| USt-ID (oder Hinweis Kleinunternehmer § 19 UStG, dann „inkl. MwSt.“ im Shop ändern) | Impressum, Shop | Kevin |
-| Aironix: Beschreibung, Varianten, Preise, Foto | Shop | Kevin |
-| GreenCut: Beschreibung, Variante, Preis, Foto | Shop | Kevin |
-| Hersteller-Angaben je Produkt (Pflicht nach EU-Produktsicherheitsverordnung GPSR) | Shop | Kevin |
+| USt-ID (oder Kleinunternehmer § 19 UStG, dann „inkl. MwSt.“ im Shop ändern) | Impressum, Shop | Kevin |
+| Aironix: Varianten und Preise, Namen der 5 Farben | Shop | Kevin |
+| Download-Link LPA-Ratgeber (PDF in `site/` legen oder externer Link) | Shop | Kevin |
+| GreenCut: Beschreibung, Preis, Foto, Hersteller | Shop | Kevin |
 | Lieferzeit, Versandkosten, Lieferländer, Versanddienstleister | Shop, AGB, Datenschutz | Kevin |
 | Rücksendekosten: wer trägt sie? | Widerruf | Kevin |
-| App-Funktionen, Beratungsthemen (vorerst zurückgestellt, Texte sagen „auf Anfrage“; Leasing ganz entfernt) | CSC-Service | später |
-| Auszeichnungen (Jahr, Wettbewerb, Kategorie, Platz) | Auszeichnungen | Kevin |
 | Aufsichtsbehörde des Bundeslands | Datenschutz | ergibt sich aus der Anschrift |
 | Log-Speicherdauer laut Cloudflare | Datenschutz | beim Einrichten |
-| Hero-Text „Wer ist Phenoroots“ | Startseite | Kevin |
+| App-Funktionen, Beratungsthemen (vorerst „auf Anfrage“) | CSC-Service | später |
 
 ## 5. Vor dem Livegang klären
 

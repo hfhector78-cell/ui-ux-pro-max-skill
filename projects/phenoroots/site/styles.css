@@ -116,3 +116,8 @@ form.revoke input,form.revoke textarea{font:inherit;color:var(--text);background
 form.revoke input:focus,form.revoke textarea:focus{border-color:var(--gold);outline:none}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.features{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.features li{font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:.3rem .75rem;color:var(--text)}
+.btn-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto}
+.card .btn-row .btn{margin-top:0}
