@@ -56,7 +56,7 @@ Beim Anlegen der Links:
 | Hersteller-Angaben je Produkt (Pflicht nach EU-Produktsicherheitsverordnung GPSR) | Shop | Kevin |
 | Lieferzeit, Versandkosten, Lieferländer, Versanddienstleister | Shop, AGB, Datenschutz | Kevin |
 | Rücksendekosten: wer trägt sie? | Widerruf | Kevin |
-| Leasing-Konditionen, App-Funktionen, Beratungsthemen (vorerst zurückgestellt, Texte sagen „auf Anfrage“) | CSC-Service | später |
+| App-Funktionen, Beratungsthemen (vorerst zurückgestellt, Texte sagen „auf Anfrage“; Leasing ganz entfernt) | CSC-Service | später |
 | Auszeichnungen (Jahr, Wettbewerb, Kategorie, Platz) | Auszeichnungen | Kevin |
 | Aufsichtsbehörde des Bundeslands | Datenschutz | ergibt sich aus der Anschrift |
 | Log-Speicherdauer laut Cloudflare | Datenschutz | beim Einrichten |
