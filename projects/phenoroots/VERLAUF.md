@@ -49,14 +49,12 @@ Statischer One-Pager mit kleinem Shop auf Cloudflare Pages. Die Domain bleibt be
 
 - [ ] Pokal-Fotos (Süddeutscher Cup, Kaliseeds Cup) für die Auszeichnungen
 - [ ] Impressum: Inhaber-Name, ladungsfähige Anschrift, Telefon, USt-ID (oder Kleinunternehmer)
-- [ ] Versandkosten, Lieferländer, Versanddienstleister, wer die Rücksendung zahlt
 - [ ] YouTube-Video ansehen und abgleichen: https://www.youtube.com/watch?v=xfPTagIR60Q&t=1177s (war aus der Cloud nicht erreichbar)
 
 ## Vor dem Livegang
 
 - [ ] Strato: Mail-Speicher leeren (2/2 GB voll, sonst kommen Mails an info@ zurück)
 - [ ] Strato-Support: Backup von vor dem 03.11.2026 (Paket 8885634) und Nameserver-Wechsel klären (Text in PROJEKT.md)
-- [ ] Zahlungswege festlegen (Angebot per E-Mail, kein Shop) und in AGB § 4 und Datenschutz eintragen
 - [x] Widerrufsbutton gebaut (`functions/api/widerruf.js`, Brevo-Mailversand, Footer-Link „Vertrag widerrufen“ auf allen Seiten)
 - [ ] Brevo-Konto, Domain-Authentifizierung und Variablen einrichten (PROJEKT.md Abschnitt 7), dann Testwiderruf
 - [ ] Rechtstexte prüfen lassen (Generator mit Update-Service oder Anwalt)
@@ -125,3 +123,4 @@ Statischer One-Pager mit kleinem Shop auf Cloudflare Pages. Die Domain bleibt be
 - `site/fonts/LIZENZ.txt` nennt nur noch die genutzten Schriften.
 - PROJEKT.md an „kein Shop“ angepasst (Abschnitt 3 Bezahlung, Abschnitt 4 offene Platzhalter nur noch in den Rechtsseiten).
 - Die archivierten Versionen A und B laufen ohne diese Dateien nicht mehr vollständig (nur zum Nachschlagen).
+- Zahlungswege, Versand und Rücksendung aus den Rechtsseiten genommen (Wunsch der Nutzerin, wird pro Anfrage im Angebot geklärt). AGB § 3–5 verweisen aufs Angebot, Datenschutz nennt Versandunternehmen und Zahlungsdienst allgemein. Widerruf: Satz zu den Rücksendekosten gestrichen. Folge: Ohne diesen Hinweis trägt Phenoroots die Rücksendekosten (§ 357 Abs. 5 BGB). Wer das ändern will, muss den Satz „Du trägst die unmittelbaren Kosten der Rücksendung“ wieder in die Belehrung setzen.

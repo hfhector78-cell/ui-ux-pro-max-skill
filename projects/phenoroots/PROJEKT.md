@@ -32,7 +32,7 @@ Am schnellsten geht es per Telefon. Backups werden meist nur einige Tage oder Wo
 
 ## 3. Bezahlung (kein Shop mehr)
 
-Seit 08.12.2026 gibt es keinen Shop und keine Bezahllinks. Kunden fragen per E-Mail an („Jetzt anfragen“ mit der gewählten Größe im Betreff), Phenoroots schickt ein Angebot per E-Mail (AGB § 2–5). Die Zahlungswege stehen im Angebot und müssen noch in AGB § 4 und Datenschutz eingetragen werden.
+Seit 08.12.2026 gibt es keinen Shop und keine Bezahllinks. Kunden fragen per E-Mail an („Jetzt anfragen“ mit der gewählten Größe im Betreff), Phenoroots schickt ein Angebot per E-Mail (AGB § 2–5). Zahlungswege, Versandkosten, Lieferland und Lieferzeit stehen bewusst nicht auf der Seite, sondern werden pro Anfrage im Angebot geklärt (Entscheidung 09.12.2026).
 
 Falls später PayPal oder Stripe dazukommen: Beide schränken „Drug paraphernalia“ und Cannabis-Bezug ein (https://stripe.com/de/legal/restricted-businesses, https://www.paypal.com/de/legalhub/paypal/acceptableuse-full). Vorher **schriftlich** anfragen, sonst droht die Kontosperre samt Guthaben. Produkttexte und Bilder ohne Cannabis-Bezug halten.
 
@@ -51,9 +51,6 @@ Offene Platzhalter (nur in den Rechtsseiten, `grep -n 'class="todo"' site/*.html
 |---|---|---|
 | Inhaber-Name, ladungsfähige Anschrift, Telefon | Impressum, Datenschutz, AGB, Widerruf | Kevin |
 | USt-ID (oder Kleinunternehmer § 19 UStG, dann AGB § 3 „enthalten die Umsatzsteuer“ ändern) | Impressum, AGB | Kevin |
-| Zahlungswege | AGB § 4, Datenschutz | Kevin |
-| Versandkosten, Lieferländer, Versanddienstleister | AGB, Datenschutz | Kevin |
-| Rücksendekosten: wer trägt sie? | Widerruf | Kevin |
 | Datum der Freigabe („Stand“) | AGB, Datenschutz, Widerruf | beim Livegang |
 | Aufsichtsbehörde des Bundeslands | Datenschutz | ergibt sich aus der Anschrift |
 | Log-Speicherdauer laut Cloudflare | Datenschutz | beim Einrichten |
