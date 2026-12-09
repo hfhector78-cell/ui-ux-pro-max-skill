@@ -1,7 +1,0 @@
-Alle Schriften stehen unter der SIL Open Font License 1.1: https://openfontlicense.org
-Quelle: Fontsource. Lokal ausgeliefert, kein Abruf bei Google.
-
-Geist und Geist Mono (geist.woff2, geist-mono.woff2): Copyright Vercel.
-Geist ExtraBold (geist-800*.woff2): statische Fassung von Fontsource, Überlappungen der Konturen mit fontTools entfernt (für saubere Umriss-Schrift). Lizenz unverändert OFL 1.1.
-Instrument Serif Italic (instrument-serif-italic*.woff2): Copyright 2022 The Instrument Serif Project Authors.
-Unbounded Bold (unbounded-700.woff2): Copyright The Unbounded Project Authors.
