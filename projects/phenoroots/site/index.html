@@ -5,223 +5,284 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- VORSCHAU: noindex vor dem Livegang entfernen -->
 <meta name="robots" content="noindex, nofollow">
-<title>Phenoroots – Aironix, GreenCut und Service für Anbauvereinigungen</title>
-<meta name="description" content="Phenoroots: Aironix Low-Pressure-Aeroponik, handgefertigt in Deutschland, GreenCut, App, One-Pager und Beratung für Anbauvereinigungen. Kontakt: info@phenoroots.de">
-<link rel="stylesheet" href="styles.css">
+<title>Phenoroots – Aironix Low-Pressure-Aeroponik und Service für Anbauvereinigungen</title>
+<meta name="description" content="Aironix: Low-Pressure-Aeroponik, handgefertigt in Deutschland, mit 2, 3 oder 4 Pflanzplätzen. App, One-Pager und Beratung für Anbauvereinigungen.">
+<meta name="theme-color" content="#0C110E">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="theme.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#main">Zum Inhalt springen</a>
-<div class="preview-bar" role="note">Vorschau, noch nicht öffentlich. Gelb markierte Stellen sind Platzhalter.</div>
+<a class="skip" href="#main">Zum Inhalt</a>
+<div class="preview-bar" role="note">Vorschau, noch nicht öffentlich · gepunktet unterstrichen = Platzhalter</div>
 
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Phenoroots, zum Seitenanfang"><img src="img/phenoroots-logo.png" alt="Phenoroots" width="175" height="40"></a>
-    <nav aria-label="Hauptnavigation">
-      <ul>
-        <li><a href="#shop">Shop</a></li>
-        <li><a href="#service">Für CSCs</a></li>
-        <li><a href="#cup">Golden Keepers Cup</a></li>
-        <li><a href="#awards">Auszeichnungen</a></li>
-        <li><a href="#kontakt">Kontakt</a></li>
-      </ul>
+<header class="header">
+  <div class="wrap header__in">
+    <a class="logo" href="#top" aria-label="Phenoroots, zum Seitenanfang">
+      <img class="logo__img" src="img/phenoroots-logo.webp" alt="Phenoroots" width="600" height="137">
+      <span class="logo__by mono">Made in Germany</span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#aufbau">Aironix</a>
+      <a href="#modelle">Modelle</a>
+      <a href="#clubs">Clubs</a>
+      <a href="#cup">Cup</a>
+      <a href="#kontakt">Kontakt</a>
     </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__t">Menü</span> <span class="menu-btn__i" aria-hidden="true">+</span></button>
   </div>
 </header>
 
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menü" hidden>
+  <div class="wrap menu__in">
+    <a href="#aufbau">Aironix</a>
+    <a href="#modelle">Modelle</a>
+    <a href="#clubs">Clubs</a>
+    <a href="#cup">Cup</a>
+    <a href="#kontakt">Kontakt</a>
+  </div>
+</div>
+
 <main id="main">
 
-<section class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Phenoroots</p>
-      <h1>Technik und Know-how für Anbau&shy;vereinigungen.</h1>
-      <p class="lead">Phenoroots baut Aironix, ein Low-Pressure-Aeroponik-System, handgefertigt in Deutschland. Dazu unterstützen wir Anbauvereinigungen mit App, Website und Beratung.</p>
-      <div class="actions">
-        <a class="btn btn-gold" href="#shop">Zum Shop</a>
-        <a class="btn btn-ghost" href="#service">Service für CSCs</a>
-      </div>
+<!-- PR/01 HERO: Video über den ganzen Bildschirm -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="hero__media">
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="video/aironix-wasser-quer-poster.webp" aria-label="Video: Die Spezialdüse im geöffneten Aironix verteilt Wasserstrahlen im Kreis über den Boden der Box.">
+      <source src="video/aironix-wasser-hoch.mp4" type="video/mp4" media="(orientation: portrait)">
+      <source src="video/aironix-wasser-quer.mp4" type="video/mp4">
+    </video>
+    <script>if(matchMedia('(orientation: portrait)').matches)document.querySelector('.hero__video').poster='video/aironix-wasser-hoch-poster.webp'</script>
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="wrap hero__in">
+    <p class="sid mono reveal"><span class="dot"></span><span class="cid">Aironix</span><span class="sid__sep">—</span>Handgefertigt in Deutschland</p>
+    <h1 class="display hero__h reveal" id="hero-h" style="--i:1"><span><abbr title="Low Pressure System">LPS</abbr></span> <span class="outline">Aeroponik</span></h1>
+    <p class="lead hero__lead reveal" style="--i:2">Die Wurzeln hängen frei in der Luft. Die Spezialdüse verteilt die Nährlösung.</p>
+    <p class="badge-tool badge-tool--hero reveal" style="--i:3"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aufbau ohne Werkzeug</p>
+    <div class="hero__cta reveal" style="--i:4">
+      <a class="button" href="#modelle">Modelle ansehen <span aria-hidden="true">↓</span></a>
+      <a class="link" href="#aufbau">Aufbau <span aria-hidden="true">→</span></a>
     </div>
-    <div class="hero-art" aria-hidden="true"><img src="img/phenoroots-mark.png" alt="" width="411" height="409"></div>
+  </div>
+  <div class="hero__bar wrap mono">
+    <span class="live"><span class="live__dot"></span>Spezialdüse im Betrieb</span>
+    <button class="hero__toggle mono" type="button" aria-pressed="false" data-video-toggle aria-label="Video anhalten">Pause</button>
   </div>
 </section>
 
-<section id="shop" aria-labelledby="shop-h">
+<!-- PR/02 SPEC -->
+<section class="specs" aria-label="Aironix in Zahlen">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Shop</p>
-      <h2 id="shop-h">Aironix und GreenCut</h2>
-      <p class="lead">Direkt bestellen und sicher über PayPal oder Stripe bezahlen. Alle Preise inklusive gesetzlicher Mehrwertsteuer, zuzüglich Versand.</p>
-    </div>
-    <div class="grid-2">
-      <article class="card" aria-labelledby="aironix-h">
-        <div class="gallery">
-          <div class="gallery-main"><img id="aironix-main" src="img/aironix-blau.webp" alt="Aironix mit blauen Eckverbindern und Rankgitter" width="1036" height="1368"></div>
-          <div class="gallery-thumbs" role="group" aria-label="Weitere Ansichten">
-            <button type="button" aria-pressed="true" data-src="img/aironix-blau.webp" data-alt="Aironix mit blauen Eckverbindern und Rankgitter"><img src="img/aironix-blau.webp" alt="Blau" loading="lazy"></button>
-            <button type="button" aria-pressed="false" data-src="img/aironix-gruen.webp" data-alt="Aironix mit grünen Eckverbindern und Rankgitter"><img src="img/aironix-gruen.webp" alt="Grün" loading="lazy"></button>
-            <button type="button" aria-pressed="false" data-src="img/aironix-schwarz.webp" data-alt="Aironix mit schwarzen Eckverbindern und Rankgitter"><img src="img/aironix-schwarz.webp" alt="Schwarz" loading="lazy"></button>
-            <button type="button" aria-pressed="false" data-src="img/aironix-front.webp" data-alt="Aironix von vorne"><img src="img/aironix-front.webp" alt="Vorderansicht" loading="lazy"></button>
-            <button type="button" aria-pressed="false" data-src="img/aironix-seite.webp" data-alt="Aironix von der Seite mit Deckel und Pflanzöffnungen"><img src="img/aironix-seite.webp" alt="Seitenansicht" loading="lazy"></button>
-          </div>
-        </div>
-        <h3 id="aironix-h" class="product-title"><img src="img/aironix-mark.png" alt="" width="28" height="34">Aironix</h3>
-        <p class="muted">Low-Pressure-Aeroponik, handgefertigt in Deutschland. Modular und erweiterbar, ohne Werkzeug aufgebaut. Nährlösung nur alle 7–10 Tage auffüllen, kein Wasserwechsel.</p>
-        <ul class="features" aria-label="Ausstattung Aironix">
-          <li>Spezialdüse</li><li>Befüllstopfen</li><li>Wasserstandsanzeige</li><li>Zwischenboden</li><li>Abläufe</li>
-        </ul>
-        <p class="muted" style="font-size:.95rem">In 5 Farben erhältlich: <mark class="todo">[Farbnamen]</mark></p>
-        <ul class="variants" aria-label="Varianten Aironix">
-          <li><span><mark class="todo">[Variante 1]</mark></span><span class="price"><mark class="todo">[Preis] €</mark></span></li>
-          <li><span><mark class="todo">[Variante 2]</mark></span><span class="price"><mark class="todo">[Preis] €</mark></span></li>
-        </ul>
-        <dl class="facts">
-          <dt>Hersteller</dt><dd>Phenoroots, Anschrift siehe <a href="impressum.html">Impressum</a></dd>
-          <dt>Lieferzeit</dt><dd><mark class="todo">[z. B. 3–5 Werktage]</mark></dd>
-          <dt>Versand</dt><dd><mark class="todo">[Versandkosten]</mark></dd>
-        </dl>
-        <div class="btn-row">
-          <a class="btn" aria-disabled="true" role="link">Bezahllink folgt</a>
-          <a class="btn btn-ghost" href="#" data-todo="LPA-Ratgeber-Link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
-            Kostenloser LPA-Ratgeber</a>
-        </div>
-        <p class="fine"><mark class="todo">[Download-Link zum LPA-Ratgeber]</mark></p>
-        <p class="fine">Mit dem Klick auf den Bezahllink wirst du zu PayPal oder Stripe weitergeleitet. Es gelten unsere <a href="agb.html">AGB</a> und die <a href="widerruf.html">Widerrufsbelehrung</a>.</p>
-      </article>
+    <dl class="specbar">
+      <div class="reveal"><dt class="label"><span class="dot"></span>Pflanzplätze</dt><dd>2 · 3 · 4</dd></div>
+      <div class="reveal" style="--i:1"><dt class="label"><span class="dot"></span>Nachfüllen</dt><dd>7–10 Tage</dd></div>
+      <div class="reveal spec--hi" style="--i:2"><dt class="label"><span class="dot"></span>Aufbau</dt><dd>Ohne Werkzeug</dd></div>
+      <div class="reveal" style="--i:3"><dt class="label"><span class="dot"></span>Herkunft</dt><dd>Deutschland</dd></div>
+    </dl>
+  </div>
+</section>
 
-      <article class="card" aria-labelledby="greencut-h">
-        <span class="tag">GreenCut</span>
-        <div class="product-visual"><mark class="todo">[Produktfoto GreenCut]</mark></div>
-        <h3 id="greencut-h">GreenCut</h3>
-        <p class="muted"><mark class="todo">[Kurzbeschreibung GreenCut: was es macht, zwei bis drei Eckdaten]</mark></p>
-        <ul class="variants" aria-label="Varianten GreenCut">
-          <li><span><mark class="todo">[Variante]</mark></span><span class="price"><mark class="todo">[Preis] €</mark></span></li>
-        </ul>
-        <dl class="facts">
-          <dt>Hersteller</dt><dd><mark class="todo">[Name, Anschrift, E-Mail des Herstellers]</mark></dd>
-          <dt>Lieferzeit</dt><dd><mark class="todo">[z. B. 3–5 Werktage]</mark></dd>
-          <dt>Versand</dt><dd><mark class="todo">[Versandkosten]</mark></dd>
-        </dl>
-        <a class="btn" aria-disabled="true" role="link">Bezahllink folgt</a>
-        <p class="fine">Mit dem Klick wirst du zu PayPal oder Stripe weitergeleitet. Es gelten unsere <a href="agb.html">AGB</a> und die <a href="widerruf.html">Widerrufsbelehrung</a>.</p>
-      </article>
+<!-- PR/03 AUFBAU (scrub, Bauteile) -->
+<section class="story" data-scrub data-story id="aufbau" aria-labelledby="story-h">
+  <div class="story__stage">
+    <div class="bgrid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap story__frame">
+      <div class="story__head">
+        <p class="sid mono"><span class="dot"></span><span class="cid">PR/03</span><span class="sid__sep">—</span>Aufbau</p>
+        <h2 class="headline story__h" id="story-h">Innovation<br><span class="outline">aus Deutschland.</span></h2>
+        <p class="badge-tool"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aufbau ohne Werkzeug</p>
+        <p class="story__count mono" aria-hidden="true"><span data-count>01</span> / 04</p>
+      </div>
+
+      <figure class="part" aria-label="Aironix mit PlantFlex">
+        <img src="img/aironix-schwarz.webp" width="589" height="824" alt="Aironix mit PlantFlex-Gestell" decoding="async">
+        <ol class="hs" aria-hidden="true">
+          <li class="hs__p" data-n="1" style="--x:46%;--y:8%"><span class="hs__dot">01</span></li>
+          <li class="hs__p" data-n="2" style="--x:66%;--y:43%"><span class="hs__dot">02</span></li>
+          <li class="hs__p" data-n="3" style="--x:35%;--y:52%"><span class="hs__dot">03</span></li>
+          <li class="hs__p" data-n="4" style="--x:80%;--y:66%"><span class="hs__dot">04</span></li>
+        </ol>
+      </figure>
+
+      <ol class="parts">
+        <li data-n="1"><span class="mono">01 · PlantFlex</span><p>Das Gestell hält die Pflanzen in Form. Wird ohne Werkzeug zusammengesteckt.</p></li>
+        <li data-n="2"><span class="mono">02 · Befüllstopfen</span><p>Nährlösung nachfüllen, ohne den Deckel abzunehmen. Alle 7–10 Tage.</p></li>
+        <li data-n="3"><span class="mono">03 · Pflanzöffnungen</span><p>2, 3 oder 4 Plätze für Jungpflanzen oder bewurzelte Stecklinge.</p></li>
+        <li data-n="4"><span class="mono">04 · Box mit Spezialdüse</span><p>Innen verteilt die Düse Wasserstrahlen an die Wurzeln. Mit Wasserstandsanzeige, Zwischenboden und Abläufen.</p></li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section id="service" aria-labelledby="service-h">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Für Anbauvereinigungen</p>
-      <h2 id="service-h">Was wir für euren Club übernehmen</h2>
-      <p class="lead">Von der Technik im Anbauraum bis zum Auftritt im Netz: ein Ansprechpartner, der die Abläufe in einem CSC kennt.</p>
+<!-- PR/04 ROOT ZONE (scrub, Zoom) -->
+<section class="analyze" data-scrub id="wurzelzone" aria-label="Die Wurzelzone">
+  <div class="analyze__stage">
+    <div class="analyze__media" aria-hidden="true">
+      <div class="al al--1"><img loading="lazy" src="img/aironix-seite.webp" alt=""></div>
+      <div class="al al--2"><img loading="lazy" src="img/aironix-wurzelmatte-xl.webp" alt=""></div>
+      <div class="al al--3"><img loading="lazy" src="img/aironix-wurzeln-xl.webp" alt=""></div>
     </div>
-    <div class="grid-3">
-      <div class="service">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>
-        <h3>App</h3>
-        <p>Eine App für die Abläufe in eurem Club. Mehr dazu auf Anfrage.</p>
-      </div>
-      <div class="service">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h4"/></svg>
-        <h3>One-Pager</h3>
-        <p>Eine schnelle, saubere Website für euren Club, mit Impressum und Datenschutz.</p>
-      </div>
-      <div class="service">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg>
-        <h3>Beratung</h3>
-        <p>Wir beraten euch rund um Technik und Anbauraum. Sprecht uns an.</p>
-      </div>
-    </div>
-    <p style="margin-top:2rem"><a class="btn btn-gold" href="mailto:info@phenoroots.de?subject=Anfrage%20CSC-Service">Anfrage für euren Club</a></p>
-  </div>
-</section>
-
-<section id="cup" class="cup" aria-labelledby="cup-h">
-  <div class="wrap cup-grid">
-    <div>
-      <p class="eyebrow">Golden Keepers Cup</p>
-      <h2 id="cup-h">Women Golden Keepers Cup 2027</h2>
-      <p class="lead">Ein Phenohunt nur für Frauen: 16 Teilnehmerinnen und 4 Wildcards hunten zu Hause Pink Kalimist von Serious Seeds. Das Finale findet auf der Mary Jane Berlin 2027 statt.</p>
-      <ul>
-        <li>Start am 1. Januar 2027</li>
-        <li>Verleihung am Stand von Serious Seeds</li>
-        <li>Anmeldung per DM an <a href="https://www.instagram.com/pamgreen.official/" rel="noopener">@pamgreen.official</a></li>
-      </ul>
-      <div class="partners" aria-label="Partner">
-        <span>Serious Seeds</span><span>Mary Chainz</span>
-      </div>
-      <a class="btn btn-gold" href="https://goldenkeepers.de" rel="noopener">Zu goldenkeepers.de</a>
-    </div>
-    <div class="hero-art" aria-hidden="true" style="background:radial-gradient(circle at 40% 35%,#3A2440 0%,#1A1420 58%,transparent 72%)">
-      <svg viewBox="0 0 200 200" fill="none" stroke="#D2AA55" stroke-width="3" stroke-linejoin="round">
-        <path d="M62 40h76v28a38 38 0 0 1-76 0V40Z"/>
-        <path d="M62 52H44a18 18 0 0 0 20 26M138 52h18a18 18 0 0 1-20 26"/>
-        <path d="M100 106v28M80 162h40M86 134h28l6 28H80l6-28Z"/>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<section id="awards" aria-labelledby="awards-h">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Auszeichnungen</p>
-      <h2 id="awards-h">Was die Jurys sagen</h2>
-    </div>
-    <ul class="awards">
-      <li><span class="year">2026</span><span>Süddeutscher Cannabis Cup – Hash</span><span class="place">1. Platz</span></li>
-      <li><span class="year">2026</span><span>Süddeutscher Cannabis Cup – Blüten</span><span class="place">7. Platz</span></li>
-      <li><span class="year">2026</span><span>The Homegrowers Global Competition (Skunk Magazine)</span><span class="place">Winner’s Circle (Top 15)</span></li>
-      <li><span class="year">2026</span><span>Growmotion Phenohunt</span><span class="place">Top 12</span></li>
-      <li><span class="year">2025</span><span>Kaliseeds Homegrown Cup</span><span class="place">3. Platz</span></li>
-      <li><span class="year">2025</span><span>Kaliseeds Homegrown Cup</span><span class="place">8. Platz</span></li>
+    <div class="analyze__shade" aria-hidden="true"></div>
+    <ul class="analyze__terps mono" aria-label="Ausstattung"><li>Spezialdüse</li><li>Wasserstandsanzeige</li><li>Zwischenboden</li><li>Abläufe</li></ul>
+    <ul class="analyze__facts" aria-label="Eckdaten">
+      <li><b>Low Pressure</b><span class="mono">Wasserstrahl</span></li>
+      <li><b>Kein Substrat</b><span class="mono">Wurzeln in Luft</span></li>
+      <li><b>7–10 Tage</b><span class="mono">Nachfüllen</span></li>
+      <li><b>Tag 23</b><span class="mono">Wurzelbild</span></li>
     </ul>
+    <div class="wrap analyze__text">
+      <p class="bline mono"><span>PR/04 ROOT ZONE · AX-001</span><span class="bline__rule"></span><span data-azoom>01×</span></p>
+      <p class="display">Look<br><span class="outline">inside.</span></p>
+      <p class="mono analyze__sub">Sauerstoff an jeder Wurzel. Fotos aus dem Aironix.</p>
+    </div>
   </div>
 </section>
 
-<section id="kontakt" aria-labelledby="kontakt-h" style="border-bottom:0">
+<!-- PR/05 MODELLE -->
+<section class="sec config" id="modelle" aria-labelledby="cfg-h">
+  <div class="bgrid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="shead reveal"><p class="sid mono"><span class="dot"></span><span class="cid">PR/05</span><span class="sid__sep">—</span>Modelle</p><h2 class="headline" id="cfg-h">Wähl deine<br><span class="accent">Größe.</span></h2></div>
+    <div class="config__grid">
+      <fieldset class="rows" aria-label="Pflanzplätze">
+        <label class="row reveal"><input type="radio" name="aironix" value="2" checked><span class="row__n mono">02</span><span class="row__name"><span class="row__big">2</span> Pflanzplätze<small>Aironix · Einstieg</small></span></label>
+        <label class="row reveal" style="--i:1"><input type="radio" name="aironix" value="3"><span class="row__n mono">03</span><span class="row__name"><span class="row__big">3</span> Pflanzplätze<small>Aironix</small></span></label>
+        <label class="row reveal" style="--i:2"><input type="radio" name="aironix" value="4"><span class="row__n mono">04</span><span class="row__name"><span class="row__big">4</span> Pflanzplätze<small>Aironix · Maximal</small></span></label>
+        <ul class="tags">
+          <li>PlantFlex</li><li>Spezialdüse</li><li>Befüllstopfen</li><li>Wasserstandsanzeige</li><li>Zwischenboden</li><li>Abläufe</li>
+        </ul>
+      </fieldset>
+
+      <aside class="buybox reveal" style="--i:1" aria-label="Aironix anfragen">
+        <img class="buybox__img" src="img/aironix-schwarz.webp" width="589" height="824" alt="Aironix mit PlantFlex-Gestell" loading="lazy" decoding="async">
+        <p class="sid mono"><span class="dot"></span><span class="cid">Aironix</span><span class="sid__sep">—</span><span data-variant>Deine Auswahl</span></p>
+        <p class="buybox__price" data-price-out aria-live="polite">2 Pflanzplätze</p>
+        <p class="buybox__cta"><a class="button" data-ask href="mailto:info@phenoroots.de?subject=Anfrage%20Aironix%202%20Pflanzpl%C3%A4tze">Jetzt anfragen <span aria-hidden="true">→</span></a></p>
+        <p class="note">Schreib uns, wir melden uns mit Preis und allen Details.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- PR/06 ABLAUF -->
+<section class="sec sec--dark" aria-labelledby="steps-h">
   <div class="wrap">
-    <div class="contact-box">
-      <div>
-        <p class="eyebrow">Kontakt</p>
-        <h2 id="kontakt-h">Schreib uns.</h2>
-        <p class="muted">Fragen zu Aironix, GreenCut oder einem Projekt für euren Club: Wir melden uns zeitnah.</p>
+    <div class="shead reveal"><p class="sid mono"><span class="dot"></span><span class="cid">PR/06</span><span class="sid__sep">—</span>Ablauf</p><h2 class="headline" id="steps-h">So läuft<br><span class="accent">Aironix.</span></h2></div>
+    <ol class="steps">
+      <li class="step reveal"><span class="step__n mono">01</span><span class="step__name">Einsetzen</span><span class="step__t">Jungpflanzen oder bewurzelte Stecklinge in die Pflanzöffnungen setzen.</span></li>
+      <li class="step reveal" style="--i:1"><span class="step__n mono">02</span><span class="step__name">Befüllen</span><span class="step__t">Nährlösung einfüllen, Pumpe einschalten. Den Stand zeigt die Wasserstandsanzeige.</span></li>
+      <li class="step reveal" style="--i:2"><span class="step__n mono">03</span><span class="step__name">Wachsen</span><span class="step__t">Die Spezialdüse versorgt die Wurzeln mit Wasserstrahlen. Alle 7–10 Tage nachfüllen, ohne Wasserwechsel.</span></li>
+      <li class="step reveal" style="--i:3"><span class="step__n mono">04</span><span class="step__name">Neu starten</span><span class="step__t">Ernten, System leeren, kurz reinigen, nächste Runde.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- PR/07 CLUBS -->
+<section class="sec sec--dark" id="clubs" aria-labelledby="clubs-h">
+  <div class="wrap">
+    <div class="shead reveal"><p class="sid mono"><span class="dot"></span><span class="cid">PR/07</span><span class="sid__sep">—</span>Für Anbauvereinigungen</p><h2 class="headline" id="clubs-h">Für euren<br><span class="accent">Club.</span></h2></div>
+    <ul class="svc">
+      <li class="reveal"><strong>App</strong><span class="svc__t">Eine App für die Abläufe in eurem Club.</span><span class="svc__tag mono">Auf Anfrage</span></li>
+      <li class="reveal" style="--i:1"><strong>One-Pager</strong><span class="svc__t">Eine schnelle, saubere Website für euren Club, mit Impressum und Datenschutz.</span><span class="svc__tag mono">Auf Anfrage</span></li>
+      <li class="reveal" style="--i:2"><strong>Beratung</strong><span class="svc__t">Rund um Technik und Anbauraum, von jemandem, der die Abläufe in einem CSC kennt.</span><span class="svc__tag mono">Auf Anfrage</span></li>
+    </ul>
+    <p class="reveal" style="margin-top:40px"><a class="button" href="mailto:info@phenoroots.de?subject=Anfrage%20CSC-Service">Anfrage für euren Club <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<!-- PR/08 CUP -->
+<section class="cup" id="cup" aria-labelledby="cup-h">
+  <div class="wrap">
+    <p class="proj-label reveal"><span>Unsere Projekte</span></p>
+    <p class="sid mono reveal"><span class="dot"></span><span class="cid">PR/08</span><span class="sid__sep">—</span>Golden Keepers Cup · Frauen-Edition</p>
+    <h2 class="display cup__h reveal" id="cup-h">Viele Phenos.<br><span class="outline">Ein Keeper.</span></h2>
+    <div class="cup__status reveal" style="--i:1">
+      <p class="cup__full"><span class="cup__full-dot" aria-hidden="true"></span>Alle Plätze sind vergeben</p>
+    </div>
+    <div class="cup__grid">
+      <div class="reveal">
+        <p class="body lg">Im Golden Keepers Cup hunten 16 Frauen und 4 Wildcards zu Hause Pink Kalimist von Serious Seeds und suchen unter ihren Phenos den einen Keeper. Bewertet werden die Blüten. Gekürt wird der Golden Keeper auf der Mary Jane Berlin 2027.</p>
+        <ul class="cup__prizes">
+          <li><b>Die signierte Trophäe</b><span>Simon, Gründer von Serious Seeds, signiert sie persönlich.</span></li>
+          <li><b>Der Golden Bud</b><span>Mary Chainz fertigt für die Gewinnerin einen personalisierten Golden Bud ihres Keepers.</span></li>
+        </ul>
       </div>
-      <div class="contact-links">
-        <a class="btn btn-gold" href="mailto:info@phenoroots.de">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          info@phenoroots.de</a>
-        <a class="btn btn-ghost" href="https://www.instagram.com/phenoroots_official/" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
-          @phenoroots_official</a>
+      <div class="reveal" style="--i:1">
+        <dl class="dtable" style="margin-top:0">
+          <div class="drow"><dt>Start</dt><dd>1. Januar 2027</dd></div>
+          <div class="drow"><dt>Genetik</dt><dd>Pink Kalimist, Seeds kommen vom Cup</dd></div>
+          <div class="drow"><dt>Plätze</dt><dd>16 vergeben · 4 Wildcards offen</dd></div>
+          <div class="drow"><dt>Finale</dt><dd>Mary Jane Berlin 2027, Stand von Serious Seeds</dd></div>
+          <div class="drow"><dt>Teilnahme</dt><dd>Frauen ab 18 Jahren</dd></div>
+        </dl>
+        <div class="cup__cta">
+          <a class="link" href="https://goldenkeepers.de" rel="noopener">goldenkeepers.de <span aria-hidden="true">→</span></a>
+        </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- PR/09 AWARDS -->
+<section class="sec" id="awards" aria-labelledby="aw-h">
+  <div class="bgrid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="shead reveal"><p class="sid mono"><span class="dot"></span><span class="cid">PR/09</span><span class="sid__sep">—</span>Auszeichnungen</p><h2 class="headline" id="aw-h">Was die<br><span class="accent">Jurys sagen.</span></h2></div>
+    <ol class="awards">
+      <li class="award award--top reveal"><span class="award__p">1.</span><span class="award__r mono">Platz · 2026</span><span class="award__n">Süddeutscher Cannabis Cup – Hash</span></li>
+      <li class="award award--top reveal" style="--i:1"><span class="award__p">3.</span><span class="award__r mono">Platz · 2025</span><span class="award__n">Kaliseeds Homegrown Cup</span></li>
+      <li class="award reveal" style="--i:2"><span class="award__p">Top 12</span><span class="award__r mono">2026</span><span class="award__n">Growmotion Phenohunt</span></li>
+      <li class="award reveal" style="--i:3"><span class="award__p">Top 15</span><span class="award__r mono">2026 · Winner’s Circle</span><span class="award__n">The Homegrowers Global Competition (Skunk Magazine)</span></li>
+    </ol>
+    <p class="awards__more mono reveal">Außerdem: 7. Platz Süddeutscher Cannabis Cup – Blüten (2026) · 8. Platz Kaliseeds Homegrown Cup (2025)</p>
+  </div>
+</section>
+
+<!-- PR/10 KONTAKT -->
+<section class="cta" id="kontakt" aria-labelledby="cta-h">
+  <div class="wrap cta__in">
+    <div class="reveal">
+      <p class="sid mono"><span class="dot"></span><span class="cid">PR/10</span><span class="sid__sep">—</span>Kontakt</p>
+      <h2 class="display cta__h" id="cta-h" style="margin-top:26px">Schreib<br><span class="outline">uns.</span></h2>
+    </div>
+    <div class="cta__links reveal" style="--i:1">
+      <a class="button" href="mailto:info@phenoroots.de">info@phenoroots.de <span aria-hidden="true">→</span></a>
+      <span class="note">Fragen zu Aironix oder einem Projekt für euren Club: Wir melden uns zeitnah.</span>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="ig__title mono reveal">Folg uns auf Instagram</p>
+    <ul class="igs reveal" style="--i:1">
+        <li><a class="ig" href="https://www.instagram.com/phenoroots_official/" rel="noopener"><svg class="ig__i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig__who mono">Phenoroots</span><span class="ig__h">@phenoroots_official</span><span class="ig__go" aria-hidden="true">→</span></a></li>
+        <li><a class="ig" href="https://www.instagram.com/pamgreen.official/" rel="noopener"><svg class="ig__i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig__who mono">PamGreen</span><span class="ig__h">@pamgreen.official</span><span class="ig__go" aria-hidden="true">→</span></a></li>
+        <li><a class="ig" href="https://www.instagram.com/goldenkeeperscup/" rel="noopener"><svg class="ig__i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="ig__who mono">Golden Keepers Cup</span><span class="ig__h">@goldenkeeperscup</span><span class="ig__go" aria-hidden="true">→</span></a></li>
+    </ul>
   </div>
 </section>
 
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <span>© 2026 Phenoroots</span>
-    <nav aria-label="Rechtliches">
-      <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
-      <a href="agb.html">AGB</a>
-      <a href="widerruf.html">Widerruf</a>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div>
+      <p class="logo logo--f"><img class="logo__img" src="img/phenoroots-logo.webp" alt="Phenoroots" width="600" height="137" loading="lazy"></p>
+      <p class="mono footer__tag">Aironix · Handgefertigt in Deutschland.</p>
+      <p class="footer__ig mono"><a href="https://www.instagram.com/phenoroots_official/" rel="noopener">@phenoroots_official</a><a href="https://www.instagram.com/pamgreen.official/" rel="noopener">@pamgreen.official</a><a href="https://www.instagram.com/goldenkeeperscup/" rel="noopener">@goldenkeeperscup</a></p>
+    </div>
+    <nav class="footer__nav" aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a class="revoke" href="widerruf.html#widerrufen">Vertrag widerrufen</a>
     </nav>
+    <p class="footer__fine">Fotos und Video zeigen das Aironix-System.</p>
+    <p class="footer__fine mono">Phenoroots · Deutschland · 2026</p>
   </div>
 </footer>
-<script>
-document.querySelectorAll('.gallery-thumbs button').forEach(function (b) {
-  b.addEventListener('click', function () {
-    var main = document.getElementById('aironix-main');
-    main.src = b.dataset.src; main.alt = b.dataset.alt;
-    b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-  });
-});
-</script>
+
+<script src="main.js"></script>
 </body>
 </html>

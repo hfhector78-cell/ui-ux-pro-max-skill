@@ -3,21 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- VORSCHAU: noindex vor dem Livegang entfernen -->
 <meta name="robots" content="noindex, nofollow">
-<title>Widerruf – Phenoroots</title>
-<link rel="stylesheet" href="styles.css">
+<title>Widerrufsbelehrung – Phenoroots</title>
+<meta name="theme-color" content="#0C110E">
 <link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="legal.css">
 </head>
-<body>
-<a class="skip" href="#main">Zum Inhalt springen</a>
-<div class="preview-bar" role="note">Vorschau, noch nicht öffentlich. Gelb markierte Stellen sind Platzhalter.</div>
-<header class="site-header"><div class="wrap nav">
-<a class="brand" href="index.html" aria-label="Phenoroots, zur Startseite"><img src="img/phenoroots-logo.png" alt="Phenoroots" width="175" height="40"></a>
-<nav aria-label="Hauptnavigation"><ul><li><a href="index.html#shop">Shop</a></li><li><a href="index.html#service">Für CSCs</a></li><li><a href="index.html#kontakt">Kontakt</a></li></ul></nav>
-</div></header>
-<main id="main"><section class="legal"><div class="wrap">
-
-<h1>Widerrufsbelehrung</h1>
+<body class="legal-page">
+<a class="skip" href="#main">Zum Inhalt</a>
+<div class="preview-bar" role="note">Vorschau, noch nicht öffentlich · gepunktet unterstrichen = Platzhalter</div>
+<header class="header is-scrolled">
+  <div class="wrap header__in">
+    <a class="logo" href="index.html" aria-label="Phenoroots, zur Startseite">
+      <img class="logo__img" src="img/phenoroots-logo.webp" alt="Phenoroots" width="600" height="137">
+      <span class="logo__by mono">Made in Germany</span>
+    </a>
+    <a class="link legal__back" href="index.html">Zur Startseite <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main id="main" class="legal"><div class="wrap legal__wrap">
+<h1>Widerrufs&shy;belehrung</h1>
 <p class="muted">Gilt für Verbraucher. Stand: <mark class="todo">[Datum der Freigabe]</mark></p>
 
 <div class="box"><p><strong>Vertrag widerrufen:</strong> Du kannst deinen Widerruf direkt <a href="#widerrufen">unten auf dieser Seite</a> erklären.</p></div>
@@ -46,28 +54,70 @@
 
 <h2 id="widerrufen">Vertrag widerrufen</h2>
 <p>Hier kannst du deinen Widerruf online erklären. Wir bestätigen dir den Eingang unverzüglich per E-Mail.</p>
-<p><mark class="todo">[VORLÄUFIG: Dieses Formular öffnet nur dein E-Mail-Programm. Vor dem Livegang durch ein Formular ersetzen, das direkt an uns sendet und automatisch eine Eingangsbestätigung verschickt.]</mark></p>
-<form class="revoke" id="revoke-form">
-  <label>Name <input name="name" autocomplete="name" required></label>
-  <label>Bestellnummer oder Bestelldatum <input name="order" required></label>
-  <label>E-Mail-Adresse für die Bestätigung <input name="email" type="email" autocomplete="email" required></label>
-  <label>Welche Ware(n) widerrufst du? (optional) <textarea name="items" rows="3"></textarea></label>
-  <button class="btn btn-gold" type="submit">Widerruf bestätigen</button>
+<form class="revoke" id="revoke-form" method="post" action="/api/widerruf">
+  <label>Name <input name="name" autocomplete="name" maxlength="120" required></label>
+  <label>Bestellnummer, Angebotsnummer oder Bestelldatum <input name="order" maxlength="120" required></label>
+  <label>E-Mail-Adresse für die Bestätigung <input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+  <label>Welche Ware(n) widerrufst du? (optional) <textarea name="items" rows="3" maxlength="2000"></textarea></label>
+  <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+  <button class="button" type="submit">Widerruf bestätigen</button>
+  <p class="revoke-status" id="revoke-status" role="status" aria-live="polite"></p>
 </form>
 <script>
-document.getElementById('revoke-form').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var f = e.target;
-  var body = 'Hiermit widerrufe ich den Vertrag.\n\nName: ' + f.name.value +
-    '\nBestellung: ' + f.order.value + '\nE-Mail: ' + f.email.value +
-    '\nWare(n): ' + (f.items.value || '-');
-  window.location.href = 'mailto:info@phenoroots.de?subject=' +
-    encodeURIComponent('Widerruf ' + f.order.value) + '&body=' + encodeURIComponent(body);
-});
+(function () {
+  var form = document.getElementById('revoke-form');
+  var status = document.getElementById('revoke-status');
+  var button = form.querySelector('button');
+  function mailFallback(f) {
+    var body = 'Hiermit widerrufe ich den Vertrag.\n\nName: ' + f.name.value +
+      '\nBestellung: ' + f.order.value + '\nE-Mail: ' + f.email.value +
+      '\nWare(n): ' + (f.items.value || '-');
+    status.textContent = 'Die Online-Übermittlung hat gerade nicht geklappt. Dein E-Mail-Programm öffnet sich mit dem fertigen Text, bitte sende ihn ab. Alternativ an info@phenoroots.de.';
+    window.location.href = 'mailto:info@phenoroots.de?subject=' +
+      encodeURIComponent('Widerruf ' + f.order.value) + '&body=' + encodeURIComponent(body);
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (location.protocol === 'file:') { mailFallback(form); return; }
+    button.disabled = true;
+    status.textContent = 'Wird gesendet …';
+    fetch('/api/widerruf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.name.value, order: form.order.value, email: form.email.value,
+        items: form.items.value, website: form.website.value
+      })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.d.ok) {
+          form.reset();
+          status.textContent = 'Dein Widerruf ist eingegangen' + (res.d.received ? ' am ' + res.d.received : '') +
+            (res.d.ref ? ' (Vorgangsnummer ' + res.d.ref + ')' : '') + '. Die Bestätigung kommt gleich per E-Mail.';
+        } else if (res.d && res.d.error === 'invalid') {
+          status.textContent = 'Bitte Name, Bestellung und eine gültige E-Mail-Adresse angeben.';
+        } else { mailFallback(form); }
+      })
+      .catch(function () { mailFallback(form); })
+      .then(function () { button.disabled = false; });
+  });
+})();
 </script>
-</div></section></main>
-<footer class="site-footer"><div class="wrap"><span>© 2026 Phenoroots</span>
-<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a></nav>
-</div></footer>
+</div></main>
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div>
+      <p class="logo logo--f"><img class="logo__img" src="img/phenoroots-logo.webp" alt="Phenoroots" width="600" height="137" loading="lazy"></p>
+      <p class="mono footer__tag">Aironix · Handgefertigt in Deutschland.</p>
+      <p class="footer__ig mono"><a href="https://www.instagram.com/phenoroots_official/" rel="noopener">@phenoroots_official</a><a href="https://www.instagram.com/pamgreen.official/" rel="noopener">@pamgreen.official</a><a href="https://www.instagram.com/goldenkeeperscup/" rel="noopener">@goldenkeeperscup</a></p>
+    </div>
+    <nav class="footer__nav" aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a class="revoke" href="widerruf.html#widerrufen">Vertrag widerrufen</a>
+    </nav>
+    <p class="footer__fine">Fotos und Video zeigen das Aironix-System.</p>
+    <p class="footer__fine mono">Phenoroots · Deutschland · 2026</p>
+  </div>
+</footer>
 </body>
 </html>

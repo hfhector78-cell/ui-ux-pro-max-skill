@@ -1,7 +1,7 @@
-# phenoroots.de – Neustart (Stand 08.12.2026)
+# phenoroots.de – Neustart (Stand 09.12.2026)
 
-Statischer One-Pager mit kleinem Shop in `site/`. Kein Build nötig: Cloudflare Pages nimmt den Ordner so, wie er ist.
-Keine Cookies, kein Tracking, keine Google Fonts (Systemschriften), daher ist kein Cookie-Banner nötig.
+Statischer One-Pager in `site/` (Aironix, Projekte, Kontakt; kein Shop, Bestellung per Anfrage). Kein Build nötig: Cloudflare Pages nimmt den Ordner so, wie er ist.
+Keine Cookies, kein Tracking, keine Google Fonts (Schriften lokal in `site/fonts/`), daher ist kein Cookie-Banner nötig.
 
 ## 1. Zuerst: Mail-Speicher (2/2 GB voll)
 
@@ -30,54 +30,52 @@ Solange das Postfach voll ist, kommen Mails an info@phenoroots.de als unzustellb
 
 Am schnellsten geht es per Telefon. Backups werden meist nur einige Tage oder Wochen gehalten, also bald anrufen.
 
-## 3. Bezahllinks: Ist Grow-Equipment erlaubt?
+## 3. Bezahlung (kein Shop mehr)
 
-**Noch nicht geprüft.** Aus dieser Arbeitsumgebung waren paypal.com und stripe.com nicht erreichbar. Was ich aus der Erinnerung weiß (bitte gegen die aktuellen Seiten prüfen):
+Seit 08.12.2026 gibt es keinen Shop und keine Bezahllinks. Kunden fragen per E-Mail an („Jetzt anfragen“ mit der gewählten Größe im Betreff), Phenoroots schickt ein Angebot per E-Mail (AGB § 2–5). Die Zahlungswege stehen im Angebot und müssen noch in AGB § 4 und Datenschutz eingetragen werden.
 
-- Stripe listet „Drug paraphernalia“ und Cannabis-Produkte bei den eingeschränkten bzw. verbotenen Branchen: https://stripe.com/de/legal/restricted-businesses
-- PayPal schließt in seiner Nutzungsrichtlinie Artikel aus, die Drogenkonsum fördern oder „drug paraphernalia“ sind: https://www.paypal.com/de/legalhub/paypal/acceptableuse-full
-- Lüftung, Luftreinigung oder Trimmer sind nicht automatisch „Paraphernalia“. Riskant wird es vor allem durch Cannabis-Bezug in Produkttext, Bildern und Shopnamen.
+Falls später PayPal oder Stripe dazukommen: Beide schränken „Drug paraphernalia“ und Cannabis-Bezug ein (https://stripe.com/de/legal/restricted-businesses, https://www.paypal.com/de/legalhub/paypal/acceptableuse-full). Vorher **schriftlich** anfragen, sonst droht die Kontosperre samt Guthaben. Produkttexte und Bilder ohne Cannabis-Bezug halten.
 
-Empfehlung: Vor dem Anlegen der Links bei beiden Anbietern **schriftlich** anfragen, mit Produktbeschreibung und Link auf die Vorschau. Ohne Freigabe droht die Sperre des Kontos samt Guthaben.
+## 4. Inhalte und Platzhalter (gepunktet unterstrichen, `class="todo"`)
 
-Beim Anlegen der Links:
-- Bei Stripe Payment Links Lieferadresse abfragen und die AGB-Zustimmung einschalten (URL `https://phenoroots.de/agb.html`).
-- Bei PayPal einen Zahlungslink pro Variante anlegen, Versand einrechnen.
-- Danach in `site/index.html` die Buttons „Bezahllink folgt“ ersetzen durch `<a class="btn btn-gold" href="LINK">Weiter zur Bezahlung</a>`.
+**Startseite (`index.html`, frühere Version C):** keine Platzhalter mehr, keine Preise, kein GreenCut, kein LPA-Ratgeber. Modelle 2, 3 und 4 Pflanzplätze, Anfrage per Mail.
 
-## 4. Inhalte und Platzhalter (gelb markiert, `class="todo"`)
+**Nicht auf die Seite:** Seedstarter, Rootmachine (Prototypen), alte Aktionen („10 Samen gratis“, „50 Stück/Monat“), Aironix-Leasing, GreenCut, Preise.
 
-**Schon eingebaut:** Hero-Text, Aironix-Beschreibung und Ausstattung, Hersteller Aironix = Phenoroots, alle 6 Auszeichnungen.
+**Bilder:** `site/img/` enthält nur noch, was die Seiten nutzen. Nicht mehr genutzte Bilder und Schriften (GreenCut, Maskottchen, alte Logos, Inter, Space Grotesk) liegen in `archiv/ungenutzt/` (09.12.2026).
+Bewusst nicht verwendet: das Foto mit Pflanzen im System (Cannabis-Bezug, KCanG § 6), die Unboxing-Grafik (Fremdmarke „Easy Growing“), Anleitungsgrafiken mit gezeichneten Cannabispflanzen, Urkunde Kaliseeds.
 
-**Nicht auf die Seite:** Seedstarter, Rootmachine (Prototypen), alte Aktionen („10 Samen gratis“, „50 Stück/Monat“), Aironix-Leasing (am 08.12. entfernt).
-
-**Bilder:** In `site/img/` liegen das Phenoroots-Logo (hell, freigestellt), das Phenoroots-Zeichen im Kopf, das Aironix-Zeichen und eine Aironix-Galerie (blau, grün, schwarz, Vorder- und Seitenansicht).
-Bewusst nicht verwendet: das Foto mit Pflanzen im System (Cannabis-Bezug, Risiko bei KCanG § 6 und bei PayPal/Stripe) und die Unboxing-Grafik (Fremdmarke „Easy Growing“, Textgrafik).
-Fehlt noch: Pokal-Fotos (Süddeutscher Cup, Kaliseeds Cup), GreenCut-Foto.
+Offene Platzhalter (nur in den Rechtsseiten, `grep -n 'class="todo"' site/*.html`):
 
 | Was | Wo | Von wem |
 |---|---|---|
 | Inhaber-Name, ladungsfähige Anschrift, Telefon | Impressum, Datenschutz, AGB, Widerruf | Kevin |
-| USt-ID (oder Kleinunternehmer § 19 UStG, dann „inkl. MwSt.“ im Shop ändern) | Impressum, Shop | Kevin |
-| Aironix: Varianten und Preise, Namen der 5 Farben (auf den Fotos: blau, grün, schwarz – welche 2 fehlen?) | Shop | Kevin |
-| Download-Link LPA-Ratgeber (PDF in `site/` legen oder externer Link) | Shop | Kevin |
-| GreenCut: Beschreibung, Preis, Foto, Hersteller | Shop | Kevin |
-| Lieferzeit, Versandkosten, Lieferländer, Versanddienstleister | Shop, AGB, Datenschutz | Kevin |
+| USt-ID (oder Kleinunternehmer § 19 UStG, dann AGB § 3 „enthalten die Umsatzsteuer“ ändern) | Impressum, AGB | Kevin |
+| Zahlungswege | AGB § 4, Datenschutz | Kevin |
+| Versandkosten, Lieferländer, Versanddienstleister | AGB, Datenschutz | Kevin |
 | Rücksendekosten: wer trägt sie? | Widerruf | Kevin |
+| Datum der Freigabe („Stand“) | AGB, Datenschutz, Widerruf | beim Livegang |
 | Aufsichtsbehörde des Bundeslands | Datenschutz | ergibt sich aus der Anschrift |
 | Log-Speicherdauer laut Cloudflare | Datenschutz | beim Einrichten |
-| App-Funktionen, Beratungsthemen (vorerst „auf Anfrage“) | CSC-Service | später |
 
 ## 5. Vor dem Livegang klären
 
-- **Widerrufsbutton:** Seit 19.06.2026 müssen Online-Shops eine Widerrufsfunktion anbieten, die direkt absendet und den Eingang bestätigt. Die Vorschau hat nur ein Formular, das das Mailprogramm öffnet. Es fehlt ein echtes Formular. Möglich sind eine Cloudflare Pages Function mit Mailversand oder ein DSGVO-tauglicher Formulardienst. Den Wortlaut der Muster-Belehrung gegen die seit 19.06.2026 gültige Fassung prüfen.
-- **Rechtstexte prüfen lassen:** Die Texte sind ein sauberer Entwurf, aber keine Rechtsberatung. Für einen Shop lohnt sich ein Generator mit Update-Service (z. B. IT-Recht Kanzlei, Händlerbund) oder eine kurze anwaltliche Prüfung.
+- **Widerrufsbutton (gebaut am 08.12.2026):** `functions/api/widerruf.js` nimmt das Formular auf `widerruf.html#widerrufen` an, schickt den Widerruf an info@ und dem Kunden sofort eine Eingangsbestätigung mit Inhalt, Datum, Uhrzeit und Vorgangsnummer. Mailversand über Brevo (EU, Paris, Gratis-Tarif reicht). Im Footer jeder Seite steht der Link „Vertrag widerrufen“. Ist der Dienst nicht erreichbar, öffnet das Formular als Rückfall das Mailprogramm. Einrichtung siehe Abschnitt 7. Den Wortlaut der Muster-Belehrung trotzdem gegen die seit 19.06.2026 gültige Fassung prüfen.
+- **Rechtstexte prüfen lassen:** Die Texte sind ein sauberer Entwurf, aber keine Rechtsberatung. Dafür lohnt sich ein Generator mit Update-Service (z. B. IT-Recht Kanzlei, Händlerbund) oder eine kurze anwaltliche Prüfung.
 - **KCanG § 6 (Werbeverbot für Cannabis und Anbauvereinigungen):** Die Produkte als Technik beschreiben, ohne Cannabis zu bewerben.
 - **Golden Keepers Cup:** Laut den Cup-Regeln soll Phenoroots im Cup unsichtbar bleiben. Die Gegenrichtung (Phenoroots verlinkt den Cup) ist nicht ausdrücklich geregelt. Mit PamGreen abstimmen, ob der Abschnitt so bleibt.
 
 ## 6. Hosting und Domain
 
-**Vorschau (jetzt):** In Cloudflare: Workers & Pages → Erstellen → Pages → „Assets direkt hochladen“, Projektname `phenoroots`, den Ordner `site/` hochladen. Ergebnis: `https://phenoroots.pages.dev`. Die Vorschau ist mit `noindex` gesperrt.
+**Vorschau (jetzt):** Wegen der Widerrufsfunktion nicht per Drag-and-drop hochladen (dabei fällt der Ordner `functions/` weg), sondern mit Wrangler aus `projects/phenoroots/`:
+
+```bash
+npx wrangler login
+npx wrangler pages project create phenoroots --production-branch main   # nur beim ersten Mal
+npx wrangler pages deploy site --project-name phenoroots
+```
+
+Wrangler findet `functions/` automatisch im aktuellen Ordner. Ergebnis: `https://phenoroots.pages.dev`. Die Vorschau ist mit `noindex` gesperrt.
 
 **Livegang (erst nach Freigabe)**, zwei Wege:
 
@@ -96,3 +94,21 @@ B) **DNS bleibt bei Strato** (weniger Risiko für die Mail):
 Die alte A-Record-IP 81.169.145.72 wird bei beiden Wegen ersetzt.
 
 **Beim Livegang:** In allen HTML-Dateien `<meta name="robots" content="noindex, nofollow">` löschen, in `site/_headers` die Zeile `X-Robots-Tag: noindex` löschen und die Vorschau-Leiste (`preview-bar`) entfernen.
+
+## 7. Widerrufsfunktion einrichten (Brevo)
+
+1. Konto bei brevo.com anlegen (Gratis-Tarif). Im Konto den Auftragsverarbeitungsvertrag (DPA) annehmen.
+2. Absender-Domain phenoroots.de authentifizieren: Brevo zeigt TXT- bzw. DKIM-Einträge, die bei Strato (oder Cloudflare, je nach Weg A/B) eingetragen werden. Bestehende SPF-Zeile **ergänzen**, nicht ersetzen (es darf nur eine SPF-Zeile geben).
+3. Absender anlegen, z. B. `widerruf@phenoroots.de` (muss kein echtes Postfach sein, Antworten gehen per Reply-To an info@).
+4. API-Schlüssel erzeugen (SMTP & API → API Keys).
+5. In Cloudflare die Variablen setzen (aus `projects/phenoroots/`):
+   ```bash
+   npx wrangler pages secret put BREVO_API_KEY --project-name phenoroots
+   npx wrangler pages secret put MAIL_FROM --project-name phenoroots   # widerruf@phenoroots.de
+   npx wrangler pages secret put MAIL_TO --project-name phenoroots     # info@phenoroots.de
+   ```
+   Danach neu deployen.
+6. Test: Auf `https://phenoroots.pages.dev/widerruf.html#widerrufen` einen Testwiderruf mit eigener Adresse absenden. Es müssen zwei Mails ankommen (an info@ und an die eigene Adresse). **Vorher den Strato-Mail-Speicher leeren**, sonst kommt die Mail an info@ nicht an.
+7. Datenschutzerklärung: Brevo-Anschrift im Abschnitt „Widerruf über die Website“ mit dem DPA abgleichen.
+
+Antworten der Funktion: 200 ok, 422 Eingabe unvollständig, 503 Variablen fehlen, 502 Brevo hat abgelehnt (Details im Cloudflare-Log unter Pages → Functions → Echtzeit-Logs).
