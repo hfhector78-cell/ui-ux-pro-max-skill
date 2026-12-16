@@ -15,7 +15,8 @@
   },
   "devDependencies": {
     "electron": "^37.0.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.0"
   },
   "author": "Neural Beats",
   "homepage": "https://github.com/hfhector78-cell/ui-ux-pro-max-skill",

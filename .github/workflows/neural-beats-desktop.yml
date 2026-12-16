@@ -1,0 +1,78 @@
+name: Neural Beats Desktop
+
+# Baut den Windows-Installer (NSIS + portable) der Electron-Hülle und testet das gepackte Programm.
+# Die Pakete sind UNSIGNIERT (kein Zertifikat hinterlegt) und werden nur als Workflow-Artefakte abgelegt.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'neural-beats-ai-studio/**'
+      - '.github/workflows/neural-beats-desktop.yml'
+  pull_request:
+    paths:
+      - 'neural-beats-ai-studio/**'
+      - '.github/workflows/neural-beats-desktop.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neural-beats-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: neural-beats-ai-studio
+
+jobs:
+  checks:
+    name: Typecheck, Unit-Tests, Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: neural-beats-ai-studio/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  windows:
+    name: Windows-Installer
+    needs: checks
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # keine Signierung
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'  # nur _electron wird gebraucht
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            neural-beats-ai-studio/package-lock.json
+            neural-beats-ai-studio/desktop/package-lock.json
+      - run: npm ci
+      - name: Desktop-Abhängigkeiten
+        working-directory: neural-beats-ai-studio/desktop
+        run: npm ci
+      - name: Installer bauen (nsis + portable)
+        working-directory: neural-beats-ai-studio/desktop
+        run: npm run dist:win
+      - name: Smoke-Test des gepackten Programms
+        working-directory: neural-beats-ai-studio/desktop
+        env:
+          NB_EXEC: ${{ github.workspace }}\neural-beats-ai-studio\desktop\release\win-unpacked\neural-beats.exe
+        run: node smoke.mjs
+      - name: Artefakte
+        uses: actions/upload-artifact@v4
+        with:
+          name: neural-beats-windows-unsigned
+          path: |
+            neural-beats-ai-studio/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 14

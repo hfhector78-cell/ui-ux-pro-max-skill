@@ -4,8 +4,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const require = createRequire('/opt/node22/lib/node_modules/');
-const { _electron } = require('playwright');
+// Lokal installiertes Playwright (CI) bevorzugen, sonst das globale der Sandbox.
+let _electron;
+try { ({ _electron } = createRequire(import.meta.url)('playwright')); } catch { ({ _electron } = createRequire('/opt/node22/lib/node_modules/')('playwright')); }
 const electronPath = createRequire(import.meta.url)('electron');
 
 let failed = 0;
@@ -103,7 +104,7 @@ try {
   failed++;
 } finally {
   fake.close();
-  fs.rmSync(userData, { recursive: true, force: true });
+  try { fs.rmSync(userData, { recursive: true, force: true }); } catch { /* Windows hält Dateien evtl. noch kurz offen */ }
 }
 console.log(failed ? `DESKTOP SMOKE: ${failed} FEHLER` : 'DESKTOP SMOKE: OK');
 process.exit(failed ? 1 : 0);
