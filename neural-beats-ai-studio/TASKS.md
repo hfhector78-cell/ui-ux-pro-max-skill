@@ -1,10 +1,13 @@
 # Tasks
 
-## Abgeschlossen (Phase 1)
+## Abgeschlossen (Phase 1–2)
 Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
-- Phase 2 komplett (Backend, Claude-API, Chat, Beat DNA, Genre Fusion, Track Lock)
+- Echten Claude-Aufruf mit Schlüssel verifizieren und Prompt/Modell tunen
+- Streaming/Verlauf-Persistenz im Chat; Varianten A/B-Vergleich mit Sofort-Umschalten (aktuell: laden + Undo)
+- Beat DNA rückwirkend auf bestehende Spuren anwenden (Transformationen statt Neugenerierung)
+- Lock für einzelne Patterns/Steps (aktuell nur ganze Spuren); Effekt-Locks folgen mit dem Mixer (Phase 3)
 - Metronom, Echtzeitaufnahme, Pattern Copy/Paste, Drag-and-drop im Raster
 - Beginner-/Professional-Modus, Vollbild, anpassbare Arbeitsbereiche
 - Mono-Limit von Bass/Melodie aufheben (Polyphonie)

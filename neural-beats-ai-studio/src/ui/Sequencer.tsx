@@ -10,12 +10,14 @@ interface Props {
   onAudition: (track: Track) => void;
   onTrack: (trackId: string, patch: Partial<Track>) => void;
   onSelectTrack: (trackId: string) => void;
+  onLock: (trackId: string) => void;
+  onRegen: (trackId: string) => void;
   activeTrack: string;
 }
 
-const Row = memo(function Row({ track, playStep, sel, active, onToggle, onAudition, onTrack, onSelectTrack }: {
+const Row = memo(function Row({ track, playStep, sel, active, onToggle, onAudition, onTrack, onSelectTrack, onLock, onRegen }: {
   track: Track; playStep: number; sel: number; active: boolean;
-  onToggle: Props['onToggle']; onAudition: Props['onAudition']; onTrack: Props['onTrack']; onSelectTrack: Props['onSelectTrack'];
+  onToggle: Props['onToggle']; onAudition: Props['onAudition']; onTrack: Props['onTrack']; onSelectTrack: Props['onSelectTrack']; onLock: Props['onLock']; onRegen: Props['onRegen'];
 }) {
   const n = track.steps.length;
   const cur = playStep >= 0 ? playStep % n : -1;
@@ -27,6 +29,8 @@ const Row = memo(function Row({ track, playStep, sel, active, onToggle, onAuditi
         </button>
         <button className={`mini ${track.mute ? 'on warn' : ''}`} aria-pressed={track.mute} onClick={() => onTrack(track.id, { mute: !track.mute })} title="Mute">M</button>
         <button className={`mini ${track.solo ? 'on' : ''}`} aria-pressed={track.solo} onClick={() => onTrack(track.id, { solo: !track.solo })} title="Solo">S</button>
+        <button className={`mini ${track.locked ? 'on lock' : ''}`} aria-pressed={track.locked} onClick={() => onLock(track.id)} title="Spur sperren: Regeneration und KI ändern sie nicht">{track.locked ? '🔒' : '🔓'}</button>
+        <button className="mini" onClick={() => onRegen(track.id)} disabled={track.locked} title="Nur diese Spur neu erzeugen (Beat DNA/Fusion/Tonart bleiben)" aria-label={`${track.name} neu erzeugen`}>↻</button>
       </div>
       <div className="cells" style={{ gridTemplateColumns: `repeat(${n}, minmax(26px, 1fr))` }}>
         {track.steps.map((s, i) => (
@@ -47,12 +51,12 @@ const Row = memo(function Row({ track, playStep, sel, active, onToggle, onAuditi
   );
 });
 
-export function Sequencer({ project, playStep, selected, onToggle, onAudition, onTrack, onSelectTrack, activeTrack }: Props) {
+export function Sequencer({ project, playStep, selected, onToggle, onAudition, onTrack, onSelectTrack, onLock, onRegen, activeTrack }: Props) {
   return (
     <div className="sequencer" role="grid" aria-label="Step-Sequencer">
       {project.tracks.map((t) => (
         <Row key={t.id} track={t} playStep={playStep} sel={selected?.trackId === t.id ? selected.index : -1}
-          active={activeTrack === t.id} onToggle={onToggle} onAudition={onAudition} onTrack={onTrack} onSelectTrack={onSelectTrack} />
+          active={activeTrack === t.id} onToggle={onToggle} onAudition={onAudition} onTrack={onTrack} onSelectTrack={onSelectTrack} onLock={onLock} onRegen={onRegen} />
       ))}
     </div>
   );

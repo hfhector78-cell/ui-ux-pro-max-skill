@@ -7,4 +7,6 @@ Projektkontext für Claude Code. Dieses Verzeichnis ist ein eigenständiges Vite
 - `src/audio/` = Web-Audio (Synthese, Graph, Transport, Offline-Render, WAV).
 - `src/ui/` = React-UI. Audio-Zustand liegt NICHT im React-State; der Transport liest das Projekt über eine Ref.
 - Regeln: keine Fake-Funktionen; Tests wirklich ausführen; KI-/Importdaten immer durch `validateProject`; API-Schlüssel nur im Backend; keine unnötigen Abhängigkeiten; neue Genres über `registerGenre`.
+- KI-Änderungen laufen NUR über `sanitizeActions` → `applyActions` (Locks!). Neue Aktionstypen in `actions.ts`, `server/index.mjs` (ALLOWED + Prompt) und Tests ergänzen.
+- Backend: `npm run server`; `.env` nie committen.
 - Nach Änderungen an Audio-Code: `npm run test:audio` (Pegel, Clipping, Reproduzierbarkeit).

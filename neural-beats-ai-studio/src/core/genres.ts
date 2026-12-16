@@ -110,4 +110,12 @@ export const listGenres = (): GenreProfile[] => [...registry.values()];
     bass: { voice: 'sub', mode: 'x..x..x..x..x...', octave: 1, drive: 0.1, decay: 1 },
     melody: { voice: 'pluck', density: 0.5, octave: 5, maxLen: 2 },
   },
+  {
+    id: 'oriental', label: 'Oriental', bpm: [88, 108], swing: 0.5, scales: ['phrygianDominant', 'harmonicMinor'],
+    progressions: [[0, 0, 1, 0], [0, 1, 0, 6]],
+    drums: { kick: P('x.......x.......'), snare: P('..a...x.....x...'), clap: P('................'), hatC: P('x.x.x.x.x.x.x.x.'), hatO: P('......a.......a.'), perc: P('a.x...x...x.a...') },
+    hatRoll: 0.05, hatVelocity: 0.5,
+    bass: { voice: 'sub', mode: 'x.......x...x...', octave: 1, drive: 0.1, decay: 1.1 },
+    melody: { voice: 'pluck', density: 0.5, octave: 5, maxLen: 3 },
+  },
 ].forEach((g) => registerGenre(g as GenreProfile));

@@ -1,5 +1,5 @@
 import { SCALES, clamp, type ScaleName } from './theory';
-import { defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
+import { DNA_KEYS, defaultDna, defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
 
 /**
  * Validiert und bereinigt unbekannte Daten (Autosave, Import, später KI-Ausgaben).
@@ -53,6 +53,7 @@ export function validateProject(raw: unknown): ValidationResult {
     seen.add(t.id);
     tracks.push({
       id: t.id,
+      locked: t.locked === true,
       name: typeof t.name === 'string' ? t.name.slice(0, 40) : t.id,
       kind,
       voice: t.voice as Voice,
@@ -67,6 +68,16 @@ export function validateProject(raw: unknown): ValidationResult {
   }
   if (tracks.length === 0) return { ok: false, errors: ['Keine gültigen Spuren'] };
 
+  const dna = defaultDna();
+  if (isObj(raw.dna)) for (const k of DNA_KEYS) dna[k] = Math.round(num(raw.dna[k], 50, 0, 100));
+  const fusion: Record<string, number> = {};
+  if (isObj(raw.fusion)) for (const [g, w] of Object.entries(raw.fusion).slice(0, 32)) if (/^[a-z0-9_-]{1,24}$/.test(g)) fusion[g] = num(w, 0, 0, 100);
+  const genre = typeof raw.genre === 'string' ? raw.genre : 'trap';
+  if (Object.keys(fusion).length === 0) fusion[genre] = 100;
+  const progression = Array.isArray(raw.progression)
+    ? raw.progression.slice(0, 16).map((d) => Math.round(num(d, 0, -7, 14)))
+    : [0, 0, 0, 0];
+
   return {
     ok: true,
     warnings,
@@ -75,11 +86,14 @@ export function validateProject(raw: unknown): ValidationResult {
       name: typeof raw.name === 'string' ? raw.name.slice(0, 80) : 'Unbenannt',
       bpm: num(raw.bpm, 120, 40, 300),
       swing: num(raw.swing, 0.5, 0.5, 0.75),
-      genre: typeof raw.genre === 'string' ? raw.genre : 'trap',
+      genre,
+      dna,
+      fusion,
+      progression: progression.length ? progression : [0],
       seed: Math.floor(num(raw.seed, 1, 0, 4294967295)),
       key: { root: Math.round(num(key.root, 0, 0, 11)), scale },
       masterVolume: num(raw.masterVolume, 0.8, 0, 1),
-      engine: raw.engine === 'manual' ? 'manual' : 'local',
+      engine: raw.engine === 'manual' || raw.engine === 'ai' ? raw.engine : 'local',
       tracks,
     },
   };

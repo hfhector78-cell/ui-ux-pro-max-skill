@@ -1,10 +1,19 @@
-import { getGenre, type GenreProfile } from './genres';
+import { DRUM_NAMES, applyDna, blendProfiles, type DrumName, type ResolvedProfile } from './profile';
 import { hashString, mulberry32, pick, rangeInt, type Rng } from './rng';
 import { SCALES, degreeToMidi, type ScaleName } from './theory';
-import { defaultStep, type Project, type Step, type Track, type Voice } from './types';
+import { clamp } from './theory';
+import { defaultDna, defaultStep, type Dna, type Project, type Step, type Track, type Voice } from './types';
 
 export interface GenerateOptions {
-  genre: string;
+  /** Einzelgenre (ignoriert, wenn `fusion` Gewichte enthält) */
+  genre?: string;
+  /** Genre Fusion: Gewichte je Genre-ID */
+  fusion?: Record<string, number>;
+  dna?: Partial<Dna>;
+  /** Beibehalten (z. B. bei gesperrten Spuren): Tonart, Tempo, Swing, Akkordfolge */
+  keep?: { key?: Project['key']; bpm?: number; swing?: number; progression?: number[] };
+  /** Kick-Steps, an denen sich der Bass orientiert (wenn die Kick-Spur nicht neu erzeugt wird) */
+  kickOverride?: Step[];
   seed: number;
   /** 16 | 32 | 64 | 128 */
   steps?: number;
@@ -12,16 +21,14 @@ export interface GenerateOptions {
 }
 
 const BAR = 16;
-const WEIGHT: Record<string, number> = { x: 1, o: 0.5, a: 0.25, '.': 0 };
-const parse = (p: string): number[] => Array.from({ length: BAR }, (_, i) => WEIGHT[p[i] ?? '.'] ?? 0);
 
 const emptySteps = (n: number): Step[] => Array.from({ length: n }, defaultStep);
 
 /** Jede Spur bekommt einen eigenen RNG-Strom => Änderungen an einer Spur verschieben die anderen nicht. */
 const streamFor = (seed: number, name: string): Rng => mulberry32((seed ^ hashString(name)) >>> 0);
 
-function drumSteps(profile: GenreProfile, name: keyof GenreProfile['drums'], seed: number, total: number): Step[] {
-  const weights = parse(profile.drums[name]);
+function drumSteps(profile: ResolvedProfile, name: DrumName, seed: number, total: number): Step[] {
+  const weights = profile.drums[name];
   const rng = streamFor(seed, name);
   const bars = total / BAR;
   const steps = emptySteps(total);
@@ -47,11 +54,11 @@ function drumSteps(profile: GenreProfile, name: keyof GenreProfile['drums'], see
   return steps;
 }
 
-function bassSteps(profile: GenreProfile, kick: Step[], root: number, scale: ScaleName, prog: number[], seed: number, total: number): Step[] {
+function bassSteps(profile: ResolvedProfile, kick: Step[], root: number, scale: ScaleName, prog: number[], seed: number, total: number): Step[] {
   const rng = streamFor(seed, 'bass');
   const steps = emptySteps(total);
   const kickMode = profile.bass.mode === 'kick';
-  const patW = kickMode ? [] : parse(profile.bass.mode);
+  const patW = profile.bass.mode === 'kick' ? [] : profile.bass.mode;
   const baseC = 12 * (profile.bass.octave + 1);
   for (let bar = 0; bar < total / BAR; bar++) {
     const deg = prog[bar % prog.length];
@@ -76,7 +83,7 @@ function bassSteps(profile: GenreProfile, kick: Step[], root: number, scale: Sca
   return steps;
 }
 
-function melodySteps(profile: GenreProfile, root: number, scale: ScaleName, prog: number[], seed: number, total: number): Step[] {
+function melodySteps(profile: ResolvedProfile, root: number, scale: ScaleName, prog: number[], seed: number, total: number): Step[] {
   const rng = streamFor(seed, 'melody');
   const steps = emptySteps(total);
   const baseC = 12 * (profile.melody.octave + 1);
@@ -107,24 +114,63 @@ function melodySteps(profile: GenreProfile, root: number, scale: ScaleName, prog
   return steps;
 }
 
+/** Rauschfreie Nachbearbeitung durch Beat DNA (Natürlichkeit, Groove, Experimentierfreude, Aggressivität, …). */
+function postProcess(tracks: Track[], dna: Dna, seed: number): void {
+  const d = (k: keyof Dna) => (dna[k] - 50) / 50;
+  const rng = streamFor(seed, 'dna');
+  const nat = d('natural'), grv = d('groove'), exp = d('experimental'), aggr = d('aggression'), dark = d('darkness');
+  const by = (id: string) => tracks.find((t) => t.id === id);
+  for (const t of tracks) {
+    t.steps.forEach((s, i) => {
+      if (!s.on) {
+        if (t.kind === 'drum' && exp > 0 && (t.id === 'perc' || t.id === 'hatO') && rng() < 0.08 * exp) { s.on = true; s.vel = 0.5; }
+        return;
+      }
+      if (nat > 0) {
+        s.micro = clamp(+(s.micro + (rng() - 0.5) * 0.14 * nat).toFixed(3), -0.5, 0.5);
+        s.vel = clamp(+(s.vel + (rng() - 0.5) * 0.16 * nat).toFixed(2), 0.05, 1);
+      } else if (nat < -0.3) {
+        s.micro = 0;
+        s.vel = s.vel >= 0.85 ? 1 : s.vel >= 0.6 ? 0.75 : 0.5; // roboterhaft quantisiert
+      }
+      if (grv > 0 && (t.id === 'hatC' || t.id === 'hatO') && i % 4 === 0) s.vel = clamp(+(s.vel * (1 + 0.15 * grv)).toFixed(2), 0.05, 1);
+      if (exp > 0 && (t.id === 'perc' || t.id === 'hatC' || t.id === 'hatO')) {
+        if (s.ratchet === 1 && rng() < 0.25 * exp) s.ratchet = 2 + Math.floor(rng() * 3);
+        if (rng() < 0.2 * exp) s.micro = clamp(s.micro + (rng() < 0.5 ? -0.25 : 0.25), -0.5, 0.5);
+      }
+    });
+  }
+  const set = (id: string, f: (t: Track) => void) => { const t = by(id); if (t) f(t); };
+  if (aggr > 0) { set('kick', (t) => (t.params.drive = +(0.3 * aggr).toFixed(2))); set('snare', (t) => (t.params.drive = +(0.35 * aggr).toFixed(2))); }
+  if (dark > 0) { set('hatC', (t) => (t.params.tune = -Math.round(3 * dark))); set('hatO', (t) => (t.params.tune = -Math.round(3 * dark))); }
+  set('bass', (t) => (t.volume = clamp(+(0.85 + 0.12 * d('bass')).toFixed(2), 0.3, 1)));
+  set('melody', (t) => (t.volume = clamp(+(0.55 + 0.2 * d('melodic') + 0.1 * d('atmosphere')).toFixed(2), 0.15, 0.9)));
+}
+
 const track = (id: string, name: string, kind: Track['kind'], voice: Voice, color: string, steps: Step[], extra: Partial<Track> = {}): Track => ({
-  id, name, kind, voice, color, steps, volume: 0.8, pan: 0, mute: false, solo: false,
+  id, name, kind, voice, color, steps, volume: 0.8, pan: 0, mute: false, solo: false, locked: false,
   params: { tune: 0, decay: 1, drive: 0 }, ...extra,
 });
 
+export const TRACK_IDS = ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc', 'bass', 'melody'] as const;
+
 export function generateProject(opts: GenerateOptions): Project {
-  const profile = getGenre(opts.genre);
   const total = opts.steps ?? 16;
   if (total % BAR !== 0) throw new Error('steps muss ein Vielfaches von 16 sein');
   const seed = opts.seed >>> 0;
+  const dna: Dna = { ...defaultDna(), ...opts.dna };
+  const fusion = opts.fusion && Object.values(opts.fusion).some((w) => w > 0) ? opts.fusion : { [opts.genre ?? 'trap']: 100 };
+  const profile = applyDna(blendProfiles(fusion, streamFor(seed, 'fusion')), dna);
   const rng = mulberry32(seed);
-  const bpm = opts.bpm ?? rangeInt(rng, profile.bpm[0], profile.bpm[1]);
+  const bpm = clamp(Math.round(opts.keep?.bpm ?? opts.bpm ?? rangeInt(rng, profile.bpm[0], profile.bpm[1])), 40, 300);
   const scale = pick(rng, profile.scales);
   const root = rangeInt(rng, 0, 11);
-  const prog = pick(rng, profile.progressions);
+  const prog = opts.keep?.progression ?? pick(rng, profile.progressions);
+  const key = opts.keep?.key ?? { root, scale };
 
   const kick = drumSteps(profile, 'kick', seed, total);
-  const d = (n: keyof GenreProfile['drums']) => drumSteps(profile, n, seed, total);
+  const bassKick = opts.kickOverride && opts.kickOverride.length === total ? opts.kickOverride : kick;
+  const d = (n: DrumName) => drumSteps(profile, n, seed, total);
   const tracks: Track[] = [
     track('kick', 'Kick', 'drum', 'kick', '#ff4d6d', kick, { volume: 0.9 }),
     track('snare', 'Snare', 'drum', 'snare', '#ffb703', d('snare'), { volume: 0.75 }),
@@ -133,22 +179,29 @@ export function generateProject(opts: GenerateOptions): Project {
     track('hatO', 'Open Hat', 'drum', 'hatO', '#4cc9f0', d('hatO'), { volume: 0.5, pan: -0.15 }),
     track('perc', 'Perc', 'drum', 'perc', '#b388ff', d('perc'), { volume: 0.55, pan: 0.3 }),
     track('bass', profile.bass.voice === '808' ? '808 Bass' : 'Bass', 'bass', profile.bass.voice, '#ff7b00',
-      bassSteps(profile, kick, root, scale, prog, seed, total),
+      bassSteps(profile, bassKick, key.root, key.scale, prog, seed, total),
       { volume: 0.85, params: { tune: 0, decay: profile.bass.decay, drive: profile.bass.drive } }),
     track('melody', 'Melodie', 'melody', profile.melody.voice, '#00e5ff',
-      melodySteps(profile, root, scale, prog, seed, total), { volume: 0.55, pan: -0.1 }),
+      melodySteps(profile, key.root, key.scale, prog, seed, total), { volume: 0.55, pan: -0.1 }),
   ];
+  postProcess(tracks, dna, seed);
 
+  const ids = Object.keys(fusion).filter((g) => fusion[g] > 0);
   return {
     version: 1,
     name: `${profile.label} #${seed}`,
     bpm,
-    swing: profile.swing,
-    genre: profile.id,
+    swing: opts.keep?.swing ?? profile.swing,
+    genre: ids.length === 1 ? ids[0] : 'fusion',
     seed,
-    key: { root, scale },
+    key,
     masterVolume: 0.8,
     engine: 'local',
+    dna,
+    fusion: Object.fromEntries(ids.map((g) => [g, fusion[g]])),
+    progression: prog,
     tracks,
   };
 }
+
+export { DRUM_NAMES };

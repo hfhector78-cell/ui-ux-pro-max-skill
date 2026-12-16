@@ -22,6 +22,29 @@ src/ui/      App, Sequencer, Inspector, Meter, useHistory
 | Master: Kompressor + Soft-Clip | Verhindert Clipping nachweislich (Smoke-Test), ist aber kein True-Peak-Limiter. |
 | Rauschen aus eigenem LCG | Offline-Render bleibt (bis auf ~1e-5 Float-Rauschen des Kompressors) reproduzierbar. |
 
+## Phase 2
+
+```
+core/profile.ts      ResolvedProfile, blendProfiles (Fusion), applyDna
+core/generator.ts    Profil → Spuren; DNA-Postprocessing; keep/kickOverride für Teil-Regeneration
+core/regenerate.ts   Lock-respektierende (Teil-)Regeneration, Varianten
+core/actions.ts      Aktionsprotokoll: sanitizeActions + applyActions
+core/localProducer.ts, analyze.ts, summary.ts
+server/index.mjs     Node-Backend (Proxy zur Claude Messages API)
+ui/ai.ts, ProducerPanel.tsx, GeneratorPanel.tsx
+```
+
+| Entscheidung | Begründung |
+|---|---|
+| KI liefert **Aktionen**, nicht Projekte/Audio | Kleine, validierbare, undo-bare Änderungen; Locks lassen sich zentral erzwingen; Rechenarbeit/Musiktheorie bleibt in der deterministischen Engine. |
+| Locks in `regenerate`/`applyActions` erzwungen, nicht im Prompt | Prompt ist nur eine Bitte; die Garantie kommt aus dem Code (getestet). |
+| Teil-Regeneration behält Tonart/Tempo/Progression | Neue Spuren müssen zu gesperrten passen. Bass folgt der vorhandenen Kick (`kickOverride`). |
+| DNA neutral bei 50 (Identität) | Bestehende Seeds bleiben reproduzierbar; Regler sind relativ zum Genre-Profil. |
+| Fusion mischt Wahrscheinlichkeiten statt Patterns zu schneiden | Ergibt eigenständige Muster; einzelne Genres in der Mischung bleiben erkennbar. |
+| Backend ohne Framework/SDK (`node:http` + `fetch`) | Keine unnötigen Abhängigkeiten; kleine Angriffsfläche; Upstream-URL konfigurierbar (Tests). |
+| Doppelte Validierung (Server filtert Typen, Client `sanitizeActions`) | Server wird nicht blind vertraut; Modellausgabe ist untrusted. |
+| Projektdaten im Prompt als „Daten“ markiert | Mindert Prompt-Injection über Spurnamen etc.; Aktionen werden ohnehin hart gefiltert. |
+
 ## Vorbereitung für später
 
 - **Phase 2:** `server/` (Node) proxyt Claude-API; Antworten sind JSON im `Project`-Schema und laufen durch `validateProject`. `Project.engine` unterscheidet `local | manual` (+ später `ai`).

@@ -33,8 +33,16 @@ export interface TrackParams {
   drive: number;
 }
 
+export const DNA_KEYS = ['energy', 'aggression', 'darkness', 'emotion', 'complexity', 'groove', 'melodic', 'atmosphere', 'experimental', 'bass', 'natural', 'minimal'] as const;
+export type DnaKey = (typeof DNA_KEYS)[number];
+/** Beat DNA: 0..100, 50 = neutral (Genre-Profil unverändert). */
+export type Dna = Record<DnaKey, number>;
+export const defaultDna = (): Dna => Object.fromEntries(DNA_KEYS.map((k) => [k, 50])) as Dna;
+
 export interface Track {
   id: string;
+  /** Gesperrt: weder Regeneration noch KI-Aktionen dürfen die Spur verändern. */
+  locked: boolean;
   name: string;
   kind: TrackKind;
   voice: Voice;
@@ -58,7 +66,12 @@ export interface Project {
   key: { root: number; scale: ScaleName };
   masterVolume: number;
   /** Herkunft der Musikdaten – wird in der UI angezeigt */
-  engine: 'local' | 'manual';
+  engine: 'local' | 'ai' | 'manual';
+  dna: Dna;
+  /** Genre-Gewichte (Fusion), z. B. { trap: 50, techno: 30 } */
+  fusion: Record<string, number>;
+  /** Akkordfolge als Skalenstufen pro Takt */
+  progression: number[];
   tracks: Track[];
 }
 

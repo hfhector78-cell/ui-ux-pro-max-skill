@@ -4,6 +4,7 @@ export const SCALES = {
   dorian: [0, 2, 3, 5, 7, 9, 10],
   phrygian: [0, 1, 3, 5, 7, 8, 10],
   harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
+  phrygianDominant: [0, 1, 4, 5, 7, 8, 10],
   minorPent: [0, 3, 5, 7, 10],
   majorPent: [0, 2, 4, 7, 9],
 } as const;

@@ -2,13 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Transport } from '../audio/transport';
 import { renderProject } from '../audio/offline';
 import { encodeWav } from '../audio/wav';
+import { applyActions, type Action } from '../core/actions';
 import { generateProject } from '../core/generator';
+import { regenerate } from '../core/regenerate';
 import { listGenres } from '../core/genres';
 import { loadAutosave, saveAutosave } from '../core/storage';
 import { clamp, pitchClassName } from '../core/theory';
-import { STEP_COUNTS, defaultStep, type Project, type Step, type Track } from '../core/types';
+import { STEP_COUNTS, defaultStep, type DnaKey, type Project, type Step, type Track } from '../core/types';
 import { validateProject } from '../core/validate';
+import { checkAi } from './ai';
+import { GeneratorPanel } from './GeneratorPanel';
 import { Inspector } from './Inspector';
+import { ProducerPanel } from './ProducerPanel';
 import { Meter } from './Meter';
 import { Sequencer } from './Sequencer';
 import { useHistory } from './useHistory';
@@ -36,6 +41,8 @@ export function App() {
   const [activeTrack, setActiveTrack] = useState('kick');
   const [status, setStatus] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [tab, setTab] = useState<'edit' | 'producer' | 'generator'>('edit');
+  const [aiAvailable, setAiAvailable] = useState(false);
   const taps = useRef<number[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -58,6 +65,8 @@ export function App() {
     const id = setTimeout(() => void saveAutosave(project).catch(() => setStatus('Autosave nicht verfügbar')), 500);
     return () => clearTimeout(id);
   }, [project, loaded]);
+
+  useEffect(() => { void checkAi().then(setAiAvailable); }, []);
 
   // Playhead
   useEffect(() => {
@@ -91,10 +100,26 @@ export function App() {
 
   useEffect(() => () => transport.stop(), [transport]);
 
-  const generate = (genre: string, seed: number, steps = length) => {
-    set((p) => ({ ...generateProject({ genre, seed, steps }), masterVolume: p.masterVolume }));
-    setSelected(null);
-    setStatus(`Lokal generiert: ${genre} · Seed ${seed}`);
+  /** Alle Generierungen/KI-Änderungen: respektieren Locks, ein Aufruf = ein Undo-Schritt. */
+  const runActions = (actions: Action[], source: 'claude' | 'local'): string[] => {
+    const { project: next, log } = applyActions(projectRef.current, actions);
+    if (next !== projectRef.current) { set({ ...next, engine: source === 'claude' ? 'ai' : 'local' }); setSelected(null); }
+    setStatus(log[log.length - 1] ?? 'Keine Änderung');
+    return log;
+  };
+  const generate = (genre: string, seed: number) => runActions([{ type: 'generate', genre, seed }], 'local');
+  const setDna = (k: DnaKey, v: number) => set((p) => ({ ...p, dna: { ...p.dna, [k]: v } }), `dna:${k}`);
+  const setFusion = (g: string, w: number) => set((p) => {
+    const fusion = { ...p.fusion, [g]: w };
+    if (w === 0) delete fusion[g];
+    return Object.keys(fusion).length ? { ...p, fusion } : p;
+  }, `fusion:${g}`);
+  const applyGen = (same: boolean) => runActions([{ type: 'generate', seed: same ? projectRef.current.seed : undefined, fusion: projectRef.current.fusion, dna: projectRef.current.dna }], 'local');
+  const toggleLock = (id: string) => set((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? { ...t, locked: !t.locked } : t)) }));
+  const regenTrack = (id: string) => {
+    const r = regenerate(projectRef.current, { tracks: [id] });
+    set(r.project);
+    setStatus(`Spur „${id}“ neu erzeugt (Seed ${r.project.seed})`);
   };
   const newSeed = () => Math.floor(Math.random() * 1_000_000);
 
@@ -171,21 +196,22 @@ export function App() {
 
       <section className="genbar">
         <label className="field">Genre
-          <select value={project.genre} onChange={(e) => generate(e.target.value, project.seed)}>
+          <select value={project.genre === 'fusion' ? '' : project.genre} onChange={(e) => generate(e.target.value, project.seed)}>
+            {project.genre === 'fusion' && <option value="" disabled>Fusion</option>}
             {genres.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select>
         </label>
         <label className="field">Seed
           <input type="number" min={0} value={project.seed} onChange={(e) => generate(project.genre, Math.max(0, Math.floor(+e.target.value) || 0))} />
         </label>
-        <button className="accent" onClick={() => generate(project.genre, newSeed())}>🎲 Neuer Beat</button>
+        <button className="accent" onClick={() => runActions([{ type: 'generate', seed: newSeed() }], 'local')}>🎲 Neuer Beat</button>
         <label className="field">Länge
           <select value={length} onChange={(e) => setLength(+e.target.value)}>
             {STEP_COUNTS.map((n) => <option key={n} value={n}>{n} Steps</option>)}
           </select>
         </label>
         <span className="chip" title="Herkunft der Musikdaten">
-          {project.engine === 'local' ? 'Engine: Lokal (regelbasiert, ohne KI-Modell)' : 'Manuell bearbeitet'}
+          {project.engine === 'local' ? 'Engine: Lokal (regelbasiert, ohne KI-Modell)' : project.engine === 'ai' ? 'Engine: Claude (externe KI) · Klang: lokale Synthese' : 'Manuell bearbeitet'}
         </span>
         <span className="chip">Tonart: {pitchClassName(project.key.root)} {project.key.scale}</span>
         <div className="spacer" />
@@ -202,13 +228,26 @@ export function App() {
           onAudition={(t) => transport.audition(t, t.steps.find((s) => s.on)?.note)}
           onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }))}
           onSelectTrack={setActiveTrack}
+          onLock={toggleLock}
+          onRegen={regenTrack}
         />
+        <div className="rightcol">
+          <div className="tabs" role="tablist">
+            {([['edit', 'Editor'], ['producer', 'KI Producer'], ['generator', 'DNA & Fusion']] as const).map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
+            ))}
+          </div>
+          {tab === 'edit' && (
         <Inspector
           project={project} track={track} selected={selected}
           onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }), `trk:${id}:${Object.keys(patch)[0]}`)}
           onParams={(id, patch) => patchTrack(id, (t) => ({ ...t, params: { ...t.params, ...patch } }), `prm:${id}:${Object.keys(patch)[0]}`)}
           onStep={patchStep}
         />
+          )}
+          {tab === 'producer' && <ProducerPanel project={project} aiAvailable={aiAvailable} onActions={runActions} />}
+          {tab === 'generator' && <GeneratorPanel project={project} onDna={setDna} onFusion={setFusion} onApply={applyGen} onLoadVariant={(v) => { set(v); setSelected(null); }} />}
+        </div>
       </main>
       <footer className="status" role="status">{status || 'Bereit · Leertaste = Play/Stop · Strg+Z = Rückgängig'}</footer>
     </div>
