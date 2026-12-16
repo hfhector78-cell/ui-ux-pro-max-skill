@@ -1,5 +1,7 @@
 import { SCALES, clamp, type ScaleName } from './theory';
-import { DNA_KEYS, defaultDna, defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
+import type { Mixer, Pad } from './types';
+import { defaultPads } from './generator';
+import { DNA_KEYS, defaultDna, defaultFx, defaultMixer, defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
 
 /**
  * Validiert und bereinigt unbekannte Daten (Autosave, Import, später KI-Ausgaben).
@@ -11,11 +13,28 @@ const KIND_VOICES: Record<TrackKind, Voice[]> = {
   drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc'],
   bass: ['808', 'sub', 'saw'],
   melody: ['pluck', 'keys', 'pad'],
+  sample: ['sample'],
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (v: unknown, fb: number, lo: number, hi: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : fb;
+
+function cleanMixer(raw: unknown): Mixer {
+  const d = defaultMixer();
+  if (!isObj(raw)) return d;
+  const eq = isObj(raw.eq) ? raw.eq : {};
+  const comp = isObj(raw.comp) ? raw.comp : {};
+  const filter = isObj(raw.filter) ? raw.filter : {};
+  return {
+    gain: num(raw.gain, 0, -24, 24),
+    eq: { low: num(eq.low, 0, -18, 18), mid: num(eq.mid, 0, -18, 18), high: num(eq.high, 0, -18, 18) },
+    comp: { on: comp.on === true, threshold: num(comp.threshold, -18, -60, 0), ratio: num(comp.ratio, 3, 1, 20) },
+    filter: { type: filter.type === 'lp' || filter.type === 'hp' ? filter.type : 'off', freq: num(filter.freq, 8000, 20, 20000) },
+    dist: num(raw.dist, 0, 0, 1), limiter: raw.limiter === true, chorus: num(raw.chorus, 0, 0, 1), width: num(raw.width, 1, 0, 2),
+    sendReverb: num(raw.sendReverb, 0, 0, 1), sendDelay: num(raw.sendDelay, 0, 0, 1), sidechain: num(raw.sidechain, 0, 0, 1),
+  };
+}
 
 function cleanStep(raw: unknown): Step {
   const d = defaultStep();
@@ -28,6 +47,7 @@ function cleanStep(raw: unknown): Step {
     micro: num(raw.micro, 0, -0.5, 0.5),
     ratchet: Math.round(num(raw.ratchet, 1, 1, 4)),
     len: Math.round(num(raw.len, 1, 1, 32)),
+    extra: Array.isArray(raw.extra) ? raw.extra.slice(0, 5).map((x) => Math.round(num(x, 0, 1, 24))).filter((x) => x > 0) : [],
   };
 }
 
@@ -59,6 +79,10 @@ export function validateProject(raw: unknown): ValidationResult {
       voice: t.voice as Voice,
       color: typeof t.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(t.color) ? t.color : '#00e5ff',
       steps: stepsRaw.slice(0, 128).map(cleanStep),
+      mixer: cleanMixer(t.mixer),
+      ...(typeof t.sampleId === 'string' && /^[\w-]{1,64}$/.test(t.sampleId) ? { sampleId: t.sampleId } : {}),
+      ...(Array.isArray(t.slices) ? { slices: t.slices.slice(0, 64).map((x) => num(x, 0, 0, 3600)).sort((a, b) => a - b) } : {}),
+      ...(t.loop === true ? { loop: true } : {}),
       volume: num(t.volume, 0.8, 0, 1),
       pan: num(t.pan, 0, -1, 1),
       mute: t.mute === true,
@@ -78,6 +102,25 @@ export function validateProject(raw: unknown): ValidationResult {
     ? raw.progression.slice(0, 16).map((d) => Math.round(num(d, 0, -7, 14)))
     : [0, 0, 0, 0];
 
+  const fxr = isObj(raw.fx) ? raw.fx : {};
+  const rv = isObj(fxr.reverb) ? fxr.reverb : {};
+  const dl = isObj(fxr.delay) ? fxr.delay : {};
+  const dfx = defaultFx();
+  const fx = {
+    reverb: { decay: num(rv.decay, dfx.reverb.decay, 0.3, 6), level: num(rv.level, dfx.reverb.level, 0, 1) },
+    delay: {
+      division: (['4n', '8n', '8nd', '16n'] as const).find((x) => x === dl.division) ?? dfx.delay.division,
+      feedback: num(dl.feedback, dfx.delay.feedback, 0, 0.9), level: num(dl.level, dfx.delay.level, 0, 1),
+    },
+  };
+  const trackIds = new Set(tracks.map((t) => t.id));
+  const padsRaw = Array.isArray(raw.pads) ? raw.pads : [];
+  const pads: Pad[] = padsRaw.length === 0 ? defaultPads(tracks, Math.round(num(key.root, 0, 0, 11))) : Array.from({ length: 16 }, (_, i) => {
+    const r = padsRaw[i];
+    const tid = isObj(r) && typeof r.trackId === 'string' && trackIds.has(r.trackId) ? r.trackId : null;
+    return { trackId: tid, note: Math.round(num(isObj(r) ? r.note : 36, 36, 0, 127)) };
+  });
+
   return {
     ok: true,
     warnings,
@@ -90,6 +133,8 @@ export function validateProject(raw: unknown): ValidationResult {
       dna,
       fusion,
       progression: progression.length ? progression : [0],
+      fx,
+      pads,
       seed: Math.floor(num(raw.seed, 1, 0, 4294967295)),
       key: { root: Math.round(num(key.root, 0, 0, 11)), scale },
       masterVolume: num(raw.masterVolume, 0.8, 0, 1),

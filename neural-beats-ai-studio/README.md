@@ -1,7 +1,7 @@
 # NEURAL BEATS AI STUDIO
 
 KI-gestützte, vollständig editierbare Beatmaschine / generative DAW im Browser.
-**Stand: Phase 2 – AI Producer (lauffähig, Phase 1 enthalten).** Siehe [ROADMAP.md](ROADMAP.md).
+**Stand: Phase 3 – Professional Studio (lauffähig, Phasen 1–2 enthalten).** Siehe [ROADMAP.md](ROADMAP.md).
 
 ## Schnellstart
 
@@ -37,6 +37,15 @@ npm run test:audio # Audio-Smoke-Test in headless Chromium (Playwright nötig)
 - **Genre Fusion:** beliebig gewichtete Genres (z. B. 50 % Trap / 30 % Techno / 20 % Oriental). Drum-Wahrscheinlichkeiten werden gemittelt, Bass-/Melodiecharakter, Skala und Akkordfolge gewichtet gezogen. Neues Genre „Oriental“ (Phrygisch-Dominant).
 - **Track Lock & Regeneration:** 🔒 pro Spur – gesperrte Spuren ändern weder Generator noch KI; ↻ erzeugt eine einzelne Spur neu (Tonart/Tempo/Akkordfolge bleiben, Bass folgt der vorhandenen Kick). **Seeds** machen alles reproduzierbar. **4 Varianten** erzeugen, laden, vergleichen.
 
+## Was in Phase 3 dazukam
+
+Fünf Ansichten (Umschalter über dem Raster): **Step Sequencer · Piano Roll · MPC Pads · Sample Studio · Mixer**.
+
+- **Piano Roll** (Bass/Melodie): Noten setzen/ziehen/verlängern/löschen, Skalen- und Grundton-Hervorhebung, Oktavfenster, **Akkordeditor** (Dreiklänge, 7er, sus, power …), „Harmonisieren“ (diatonisch), „Akkorde aus Progression“, Quantisieren. Akkorde sind echte Zusatztöne (`Step.extra`) und werden vom Sequencer gespielt.
+- **MPC Pads:** 16 Pads (Maus/Touch/Tastatur Z-X-C-V … 1-2-3-4), frei auf Spuren oder Samples belegbar, **Echtzeitaufnahme** mit Ausgabelatenz-Korrektur und optionaler Quantisierung (sonst Microtiming), **MIDI-Eingang** (Web MIDI; Noten 36–51 = Pads, andere Noten spielen die gewählte Melodie-/Bass-Spur).
+- **Sample Studio:** WAV/MP3-Import (Datei oder Drag & Drop), Waveform mit Auswahl, Trim, Reverse, Normalize, Fades, **Pitch Shift und Time Stretch (WSOLA, im Web Worker)**, Loop-Punkte, **Transientenerkennung**, **BPM-Erkennung** und **Tonarterkennung mit Konfidenzanzeige**, **Chop** (aus Transienten oder gleiche Teile → Pads 1–16), Bibliothek mit Suche und Favoriten (IndexedDB), „Beat als Sample rendern“. Sample-Spuren laufen im Sequencer und Mixer wie alle anderen.
+- **Mixer:** pro Spur Gain, 3-Band-EQ, Hoch-/Tiefpass, Kompressor, Distortion, Limiter, Chorus, Stereobreite, Pan, Fader, **Sidechain-Ducking durch die Kick**, Sends an **Reverb**- und **Delay**-Return (tempo-synchron), Peak/RMS-Pegel je Kanal; Master mit **Frequenzspektrum, Stereo-Korrelation, Clipping-Anzeige** und Kurzzeit-RMS-Lautheit. Inaktive Stufen sind echter Bypass.
+
 ## Ehrliche Einschränkungen
 
 - Der Claude-Pfad wurde **nur gegen einen Fake-Upstream getestet** (Protokoll, Schlüsselhandling, Filter, Fehlerfälle). Ein echter Aufruf der Claude-API wurde in dieser Umgebung nicht ausgeführt (kein Schlüssel/Netz). Qualität der Claude-Antworten ist daher ungetestet; das Modell ist per `ANTHROPIC_MODEL` konfigurierbar.
@@ -45,6 +54,11 @@ npm run test:audio # Audio-Smoke-Test in headless Chromium (Playwright nötig)
 - Beat DNA wirkt nur auf neu erzeugte Spuren, nicht rückwirkend auf bestehende.
 - Die Klangerzeugung ist **parametrische Synthese**, keine neuronale Audio-KI.
 - Der Master-Bus ist kein echter Look-ahead-Limiter (Kompressor + Soft-Clip).
-- Bass und Melodie sind monophon; Akkordeditor/Piano Roll folgen in Phase 3.
-- Noch nicht umgesetzt: MPC-Pads, Mixer-Effekte, Sample Studio, Arrangement, MIDI, MP3/MIDI/Stem-Export, Beginner-/Pro-Modus.
-- Klangqualität wurde messtechnisch (Pegel, Clipping, NaN, Reproduzierbarkeit), aber nicht per Gehör beurteilt.
+- Piano Roll/Datenmodell: **eine Note pro Step-Position** (monophone Linie) plus Akkord-Zusatztöne; keine überlappenden Einzelnoten gleicher Spur, keine Pitch-Bends/Controller-Lanes.
+- **MIDI wurde nicht mit echter Hardware getestet** (nur der Nachrichten-Parser per Unit-Test; Web MIDI braucht Browser-Berechtigung, Firefox/Safari je nach Version nicht unterstützt).
+- **Lautheit ist eine RMS-Näherung**, kein ITU-R-BS.1770-LUFS. Das Spektrum ist eine Analyser-FFT (kein Messgerät-Standard).
+- **Tonart-/Tempoerkennung sind Heuristiken:** Tempo funktioniert gut bei rhythmischem Material (Prior 70–180 BPM), Tonart braucht tonales Material; Drums/Einzeltöne liefern niedrige Konfidenz (wird angezeigt). Time Stretch/Pitch Shift (WSOLA + lineares Resampling) ist für Loops/Drums/Einzelstimmen brauchbar, bei dichten polyphonen Mixen hörbar artefaktbehaftet.
+- Import wird auf 44,1 kHz resampled (Browser-Decoder), WAV-Speicherung 16 Bit. Samples liegen in IndexedDB und sind **nicht in der Projekt-JSON enthalten** – beim Übertragen auf ein anderes Gerät fehlen sie (Sample-Spuren bleiben dann stumm).
+- Effektketten haben eine feste Reihenfolge (bypassbar); keine frei sortierbaren Ketten, keine Automation (Phase 4). Reverb ist synthetisch (deterministisches Rauschen), kein gemessener Raum.
+- Noch nicht umgesetzt: Arrangement, Automation, MP3/MIDI/Stem-Export, KI-Mixing/Mastering, Beginner-/Pro-Modus.
+- Klangqualität (auch Mixer-Effekte, Hall, Chorus, Time Stretch) wurde messtechnisch (Pegel, Clipping, NaN, Reproduzierbarkeit), aber nicht per Gehör beurteilt.

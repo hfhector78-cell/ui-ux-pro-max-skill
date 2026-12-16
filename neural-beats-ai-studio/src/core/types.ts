@@ -3,8 +3,8 @@ import type { ScaleName } from './theory';
 export type DrumVoice = 'kick' | 'snare' | 'clap' | 'hatC' | 'hatO' | 'perc';
 export type BassVoice = '808' | 'sub' | 'saw';
 export type MelodyVoice = 'pluck' | 'keys' | 'pad';
-export type Voice = DrumVoice | BassVoice | MelodyVoice;
-export type TrackKind = 'drum' | 'bass' | 'melody';
+export type Voice = DrumVoice | BassVoice | MelodyVoice | 'sample';
+export type TrackKind = 'drum' | 'bass' | 'melody' | 'sample';
 
 export const STEP_COUNTS = [16, 32, 64, 128] as const;
 
@@ -22,6 +22,43 @@ export interface Step {
   ratchet: number;
   /** Notenlänge in Steps (Bass/Melodie) */
   len: number;
+  /** Akkord: zusätzliche Intervalle in Halbtönen über `note` (Melodie/Bass), z. B. [3, 7] = Moll-Dreiklang */
+  extra: number[];
+}
+
+export interface Mixer {
+  /** Eingangsgain in dB */
+  gain: number;
+  eq: { low: number; mid: number; high: number };
+  comp: { on: boolean; threshold: number; ratio: number };
+  filter: { type: 'off' | 'lp' | 'hp'; freq: number };
+  /** Kanal-Verzerrung 0..1 */
+  dist: number;
+  limiter: boolean;
+  /** Chorus-Mix 0..1 */
+  chorus: number;
+  /** Stereobreite 0..2 (1 = unverändert, 0 = mono) */
+  width: number;
+  sendReverb: number;
+  sendDelay: number;
+  /** Sidechain-Ducking durch die Kick, 0..1 */
+  sidechain: number;
+}
+export const defaultMixer = (): Mixer => ({
+  gain: 0, eq: { low: 0, mid: 0, high: 0 }, comp: { on: false, threshold: -18, ratio: 3 }, filter: { type: 'off', freq: 8000 },
+  dist: 0, limiter: false, chorus: 0, width: 1, sendReverb: 0, sendDelay: 0, sidechain: 0,
+});
+
+export interface Fx {
+  reverb: { decay: number; level: number };
+  delay: { division: '4n' | '8n' | '8nd' | '16n'; feedback: number; level: number };
+}
+export const defaultFx = (): Fx => ({ reverb: { decay: 2, level: 0.6 }, delay: { division: '8nd', feedback: 0.35, level: 0.5 } });
+
+export interface Pad {
+  trackId: string | null;
+  /** MIDI-Note, die auf melodischen/Sample-Spuren gespielt wird (Slice = note − 36) */
+  note: number;
 }
 
 export interface TrackParams {
@@ -48,6 +85,13 @@ export interface Track {
   voice: Voice;
   color: string;
   steps: Step[];
+  /** Sample-Spuren: ID in der Sample-Bibliothek */
+  sampleId?: string;
+  /** Sample-Spuren: Slice-Grenzen in Sekunden (Chop); Note 36 + i spielt Slice i */
+  slices?: number[];
+  /** Sample-Spuren: Schleife über die Notenlänge (Loop-Punkte aus der Bibliothek) */
+  loop?: boolean;
+  mixer: Mixer;
   volume: number;
   pan: number;
   mute: boolean;
@@ -72,7 +116,9 @@ export interface Project {
   fusion: Record<string, number>;
   /** Akkordfolge als Skalenstufen pro Takt */
   progression: number[];
+  fx: Fx;
+  pads: Pad[];
   tracks: Track[];
 }
 
-export const defaultStep = (): Step => ({ on: false, vel: 0.85, note: 36, prob: 1, micro: 0, ratchet: 1, len: 1 });
+export const defaultStep = (): Step => ({ on: false, vel: 0.85, note: 36, prob: 1, micro: 0, ratchet: 1, len: 1, extra: [] });

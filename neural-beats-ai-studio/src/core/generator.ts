@@ -2,7 +2,8 @@ import { DRUM_NAMES, applyDna, blendProfiles, type DrumName, type ResolvedProfil
 import { hashString, mulberry32, pick, rangeInt, type Rng } from './rng';
 import { SCALES, degreeToMidi, type ScaleName } from './theory';
 import { clamp } from './theory';
-import { defaultDna, defaultStep, type Dna, type Project, type Step, type Track, type Voice } from './types';
+import type { Pad } from './types';
+import { defaultDna, defaultFx, defaultMixer, defaultStep, type Dna, type Project, type Step, type Track, type Voice } from './types';
 
 export interface GenerateOptions {
   /** Einzelgenre (ignoriert, wenn `fusion` Gewichte enthält) */
@@ -148,9 +149,19 @@ function postProcess(tracks: Track[], dna: Dna, seed: number): void {
 }
 
 const track = (id: string, name: string, kind: Track['kind'], voice: Voice, color: string, steps: Step[], extra: Partial<Track> = {}): Track => ({
-  id, name, kind, voice, color, steps, volume: 0.8, pan: 0, mute: false, solo: false, locked: false,
+  id, name, kind, voice, color, steps, mixer: defaultMixer(), volume: 0.8, pan: 0, mute: false, solo: false, locked: false,
   params: { tune: 0, decay: 1, drive: 0 }, ...extra,
 });
+
+/** MPC-Standardbelegung: Pads 1–6 Drums, 7 Bass, 8 Melodie (Grundton). */
+export function defaultPads(tracks: Track[], root: number): Pad[] {
+  const order = ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc', 'bass', 'melody'];
+  const note: Record<string, number> = { bass: 36 + root, melody: 60 + root };
+  return Array.from({ length: 16 }, (_, i) => {
+    const id = order[i];
+    return { trackId: id && tracks.some((t) => t.id === id) ? id : null, note: note[id ?? ''] ?? 36 };
+  });
+}
 
 export const TRACK_IDS = ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc', 'bass', 'melody'] as const;
 
@@ -200,6 +211,8 @@ export function generateProject(opts: GenerateOptions): Project {
     dna,
     fusion: Object.fromEntries(ids.map((g) => [g, fusion[g]])),
     progression: prog,
+    fx: defaultFx(),
+    pads: defaultPads(tracks, key.root),
     tracks,
   };
 }

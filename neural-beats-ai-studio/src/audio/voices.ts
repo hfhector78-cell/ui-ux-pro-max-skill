@@ -1,5 +1,6 @@
 import { midiToFreq } from '../core/theory';
 import type { Track } from '../core/types';
+import { sampleBuffers } from './samples';
 
 /**
  * Parametrische Echtzeit-Synthese (subtraktiv / FM / Rauschen). KEINE neuronale Audioerzeugung.
@@ -23,7 +24,7 @@ function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
 }
 
 const curveCache = new Map<number, Float32Array>();
-function driveCurve(amount: number): Float32Array {
+export function driveCurve(amount: number): Float32Array {
   const key = Math.round(amount * 20);
   let c = curveCache.get(key);
   if (!c) {
@@ -39,7 +40,7 @@ function driveCurve(amount: number): Float32Array {
 }
 
 /** Hängt optional Sättigung davor und gibt den Eingangsknoten zurück. */
-function withDrive(ctx: BaseAudioContext, out: AudioNode, drive: number): AudioNode {
+export function withDrive(ctx: BaseAudioContext, out: AudioNode, drive: number): AudioNode {
   if (drive < 0.02) return out;
   const ws = ctx.createWaveShaper();
   ws.curve = driveCurve(drive) as Float32Array<ArrayBuffer>;
@@ -248,6 +249,40 @@ function pad(ctx: BaseAudioContext, out: AudioNode, t: number, vel: number, note
   });
 }
 
+function sample(ctx: BaseAudioContext, out: AudioNode, track: Track, t: number, vel: number, note: number, dur: number): void {
+  const s = track.sampleId ? sampleBuffers.get(track.sampleId) : undefined;
+  if (!s) return; // Sample fehlt (z. B. importiertes Projekt) → Stille statt Fehler
+  const p = track.params;
+  const src = ctx.createBufferSource();
+  src.buffer = s.buffer;
+  src.playbackRate.value = semis(p.tune);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vel, t);
+  src.connect(g);
+  g.connect(withDrive(ctx, out, p.drive));
+  const total = s.buffer.duration;
+  if (track.slices && track.slices.length > 0) {
+    const i = Math.max(0, Math.min(track.slices.length - 1, Math.round(note) - 36));
+    const a = track.slices[i];
+    const b = track.slices[i + 1] ?? total;
+    const len = Math.max(0.005, (b - a) / semis(p.tune));
+    src.start(t, a, b - a);
+    g.gain.setValueAtTime(vel, t + Math.max(0, len - 0.004));
+    g.gain.linearRampToValueAtTime(0, t + len);
+  } else if (track.loop && s.meta.loopEnd > s.meta.loopStart) {
+    src.loop = true;
+    src.loopStart = s.meta.loopStart;
+    src.loopEnd = s.meta.loopEnd;
+    src.start(t, 0);
+    const end = t + Math.max(0.05, dur);
+    g.gain.setValueAtTime(vel, end);
+    g.gain.linearRampToValueAtTime(0, end + 0.01);
+    src.stop(end + 0.02);
+  } else {
+    src.start(t);
+  }
+}
+
 /** Spielt einen Trigger der Spur auf `out` ab. */
 export function playVoice(ctx: BaseAudioContext, out: AudioNode, track: Track, t: number, vel: number, note: number, dur: number): void {
   const p = track.params;
@@ -265,5 +300,6 @@ export function playVoice(ctx: BaseAudioContext, out: AudioNode, track: Track, t
     case 'pluck': return pluck(ctx, out, t, v, note, dur, p);
     case 'keys': return keys(ctx, out, t, v, note, dur, p);
     case 'pad': return pad(ctx, out, t, v, note, dur, p);
+    case 'sample': return sample(ctx, out, track, t, v, note, dur);
   }
 }

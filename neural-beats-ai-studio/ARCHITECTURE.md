@@ -45,6 +45,29 @@ ui/ai.ts, ProducerPanel.tsx, GeneratorPanel.tsx
 | Doppelte Validierung (Server filtert Typen, Client `sanitizeActions`) | Server wird nicht blind vertraut; Modellausgabe ist untrusted. |
 | Projektdaten im Prompt als „Daten“ markiert | Mindert Prompt-Injection über Spurnamen etc.; Aktionen werden ohnehin hart gefiltert. |
 
+## Phase 3
+
+```
+audio/graph.ts      Kanalzug + Returns + Metering (ersetzt den einfachen Graph)
+audio/samples.ts    Laufzeit-Puffer (AudioBuffer sind kontextunabhängig → Echtzeit = Offline)
+core/dsp.ts, sampleAnalysis.ts, chords.ts, record.ts, midi.ts   reine, getestete Logik
+ui/dsp.worker.ts + dspClient.ts   rechenintensive DSP im Web Worker (Fallback Hauptthread)
+ui/PianoRoll, Pads, SampleStudio, Mixer, useMidi, useSampleLibrary
+```
+
+| Entscheidung | Begründung |
+|---|---|
+| Inaktive Effektstufen werden aus der Kette abgehängt (`wire`) | Echter Bypass: keine Latenz-/Phasenunterschiede (Chrome-Kompressor hat ~6 ms Vorlauf), weniger CPU. |
+| Neue Kanäle setzen Werte sofort statt zu rampen | Sonst leckt Audio in der Einschwingzeit (Bug im Smoke-Test gefunden). |
+| Sidechain als Gain-Automation getriggert aus `trigger()` | Funktioniert deterministisch auch im Offline-Render; kein Audio-Routing der Kick nötig (Kick darf stumm sein). |
+| Sample-Slices = ein Track + `slices[]`, Slice über `note − 36` | 16 Pads ohne 16 Spuren; Pads, Sequencer und Aufnahme nutzen denselben Mechanismus wie Tonhöhen. |
+| Pads referenzieren Spuren (nicht Voices) | Pad-Treffer laufen durch Mixer/Locks und lassen sich 1:1 in den Sequencer aufnehmen. |
+| Akkorde als `Step.extra`-Intervalle | Polyphonie ohne Modellumbau; Sequencer expandiert zu Noten (Lautstärke ∝ 1/√n). |
+| Aufnahmeposition aus Scheduler-Historie − Ausgabelatenz | Treffer landen dort, wo der Spieler sie gehört hat, nicht wo der Scheduler schon war (Lookahead). |
+| WSOLA mit gemeinsamer Ausrichtung über alle Kanäle | Stereobild bleibt erhalten. Pitch = Resampling + Stretch. |
+| Tempo-Prior bei der BPM-Erkennung | Löst Oktavfehler (70 vs. 140), dokumentiert als Heuristik. |
+| Samples in IndexedDB als 16-Bit-WAV | Einfach, portabel, wiederverwendet den WAV-Encoder; kein eigenes Format. |
+
 ## Vorbereitung für später
 
 - **Phase 2:** `server/` (Node) proxyt Claude-API; Antworten sind JSON im `Project`-Schema und laufen durch `validateProject`. `Project.engine` unterscheidet `local | manual` (+ später `ai`).

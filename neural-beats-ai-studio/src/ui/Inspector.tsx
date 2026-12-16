@@ -8,6 +8,7 @@ interface Props {
   onTrack: (id: string, patch: Partial<Track>) => void;
   onParams: (id: string, patch: Partial<Track['params']>) => void;
   onStep: (id: string, index: number, patch: Partial<Step>) => void;
+  onRemove?: (id: string) => void;
 }
 
 const Slider = ({ label, value, min, max, step, onChange, fmt }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; fmt?: (v: number) => string }) => (
@@ -18,7 +19,7 @@ const Slider = ({ label, value, min, max, step, onChange, fmt }: { label: string
   </label>
 );
 
-export function Inspector({ project, track, selected, onTrack, onParams, onStep }: Props) {
+export function Inspector({ project, track, selected, onTrack, onParams, onStep, onRemove }: Props) {
   const idx = selected && selected.trackId === track.id ? selected.index : null;
   const step = idx !== null ? track.steps[idx] : null;
   const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -30,6 +31,12 @@ export function Inspector({ project, track, selected, onTrack, onParams, onStep 
         <Slider label="Panorama" value={track.pan} min={-1} max={1} step={0.01} onChange={(v) => onTrack(track.id, { pan: v })} fmt={(v) => (v === 0 ? 'C' : v < 0 ? `L${Math.round(-v * 100)}` : `R${Math.round(v * 100)}`)} />
         <Slider label="Stimmung" value={track.params.tune} min={-12} max={12} step={1} onChange={(v) => onParams(track.id, { tune: v })} fmt={(v) => `${v > 0 ? '+' : ''}${v} st`} />
         <Slider label="Decay" value={track.params.decay} min={0.25} max={2} step={0.05} onChange={(v) => onParams(track.id, { decay: v })} fmt={(v) => `${v.toFixed(2)}×`} />
+        {track.kind === 'sample' && (
+          <label className="slider"><span>Loop</span><span className="seg">
+            <button className={track.loop ? 'on' : ''} aria-pressed={!!track.loop} onClick={() => onTrack(track.id, { loop: !track.loop })}>{track.loop ? 'An (Loop-Punkte)' : 'Aus (One-Shot)'}</button>
+            {onRemove && <button onClick={() => onRemove(track.id)}>Spur löschen</button>}
+          </span></label>
+        )}
         <Slider label="Sättigung" value={track.params.drive} min={0} max={1} step={0.01} onChange={(v) => onParams(track.id, { drive: v })} fmt={pct} />
       </div>
       <div className="panel">
@@ -42,7 +49,16 @@ export function Inspector({ project, track, selected, onTrack, onParams, onStep 
             <label className="slider"><span>Ratchet</span>
               <span className="seg">{[1, 2, 3, 4].map((r) => <button key={r} className={step.ratchet === r ? 'on' : ''} onClick={() => onStep(track.id, idx, { ratchet: r })}>{r}×</button>)}</span>
             </label>
-            {track.kind !== 'drum' && (
+            {track.kind === 'sample' && (
+              <label className="slider"><span>{track.slices?.length ? 'Slice' : 'Note'}</span>
+                <span className="seg">
+                  <button onClick={() => onStep(track.id, idx, { note: Math.max(36, step.note - 1) })} aria-label="Vorheriger Slice">−</button>
+                  <strong>#{step.note - 35}</strong>
+                  <button onClick={() => onStep(track.id, idx, { note: step.note + 1 })} aria-label="Nächster Slice">+</button>
+                </span>
+              </label>
+            )}
+            {(track.kind === 'bass' || track.kind === 'melody') && (
               <>
                 <label className="slider"><span>Note</span>
                   <span className="seg">

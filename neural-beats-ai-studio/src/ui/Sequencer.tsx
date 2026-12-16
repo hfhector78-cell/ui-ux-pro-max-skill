@@ -43,7 +43,7 @@ const Row = memo(function Row({ track, playStep, sel, active, onToggle, onAuditi
             onClick={() => onToggle(track.id, i)}
           >
             {s.on && s.ratchet > 1 ? <b>{s.ratchet}×</b> : null}
-            {s.on && track.kind !== 'drum' ? <span>{noteName(s.note)}</span> : null}
+            {s.on && track.kind !== 'drum' ? <span>{track.kind === 'sample' ? `S${s.note - 35}` : noteName(s.note)}</span> : null}
           </button>
         ))}
       </div>

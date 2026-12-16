@@ -9,7 +9,7 @@ export async function renderProject(project: Project, bars: number, sampleRate =
   const length = Math.ceil((steps * sd + tail) * sampleRate);
   const ctx = new OfflineAudioContext(2, length, sampleRate);
   const g = new AudioGraph(ctx);
-  g.sync(project.tracks, project.masterVolume);
+  g.sync(project);
   const byId = new Map(project.tracks.map((t) => [t.id, t]));
   for (let s = 0; s < steps; s++) {
     for (const ev of eventsForStep(project, s, s * sd)) {

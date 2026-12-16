@@ -33,14 +33,19 @@ export function eventsForStep(project: Project, globalStep: number, gridTime: nu
     if (step.prob < 1 && hash01(project.seed, globalStep, ti) >= step.prob) return;
     const start = base + step.micro * sd;
     const r = Math.max(1, Math.min(4, Math.round(step.ratchet)));
+    // Akkord: Grundnote + Zusatzintervalle (nur melodische Spuren)
+    const notes = t.kind === 'melody' || t.kind === 'bass' ? [step.note, ...step.extra.map((i) => step.note + i)] : [step.note];
+    const chordGain = 1 / Math.sqrt(notes.length);
     for (let k = 0; k < r; k++) {
-      out.push({
-        trackId: t.id,
-        time: start + (k * sd) / r,
-        vel: step.vel * Math.pow(0.88, k),
-        note: step.note,
-        dur: (Math.max(1, step.len) * sd) / r,
-      });
+      for (const note of notes) {
+        out.push({
+          trackId: t.id,
+          time: start + (k * sd) / r,
+          vel: step.vel * Math.pow(0.88, k) * chordGain,
+          note,
+          dur: (Math.max(1, step.len) * sd) / r,
+        });
+      }
     }
   });
   return out;

@@ -5,16 +5,26 @@ import { encodeWav } from '../audio/wav';
 import { applyActions, type Action } from '../core/actions';
 import { generateProject } from '../core/generator';
 import { regenerate } from '../core/regenerate';
+import { chordsFromProgression, harmonize } from '../core/chords';
+import { padForNote } from '../core/midi';
+import { quantizeTrack, recordHit } from '../core/record';
+import { toChannels } from '../audio/samples';
 import { listGenres } from '../core/genres';
 import { loadAutosave, saveAutosave } from '../core/storage';
 import { clamp, pitchClassName } from '../core/theory';
-import { STEP_COUNTS, defaultStep, type DnaKey, type Project, type Step, type Track } from '../core/types';
+import { STEP_COUNTS, defaultMixer, defaultStep, type DnaKey, type Fx, type Mixer, type Project, type Step, type Track } from '../core/types';
 import { validateProject } from '../core/validate';
 import { checkAi } from './ai';
 import { GeneratorPanel } from './GeneratorPanel';
 import { Inspector } from './Inspector';
 import { ProducerPanel } from './ProducerPanel';
 import { Meter } from './Meter';
+import { MixerView } from './Mixer';
+import { Pads } from './Pads';
+import { PianoRoll } from './PianoRoll';
+import { SampleStudio } from './SampleStudio';
+import { useMidi } from './useMidi';
+import { useSampleLibrary } from './useSampleLibrary';
 import { Sequencer } from './Sequencer';
 import { useHistory } from './useHistory';
 
@@ -43,6 +53,13 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'edit' | 'producer' | 'generator'>('edit');
   const [aiAvailable, setAiAvailable] = useState(false);
+  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer'>('seq');
+  const [padFlash, setPadFlash] = useState<Record<number, number>>({});
+  const [recording, setRecording] = useState(false);
+  const [quantizeRec, setQuantizeRec] = useState(true);
+  const rec = useRef({ on: false, q: true });
+  rec.current = { on: recording, q: quantizeRec };
+  const lib = useSampleLibrary();
   const taps = useRef<number[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -100,6 +117,88 @@ export function App() {
 
   useEffect(() => () => transport.stop(), [transport]);
 
+  // ---- Phase 3: Pads, MIDI, Aufnahme ----
+  const trackedRecord = useCallback((trackId: string, vel: number, note: number) => {
+    if (!rec.current.on) return;
+    const pos = transport.position();
+    if (pos === null) return;
+    set((p) => recordHit(p, trackId, pos, { vel, note, quantize: rec.current.q }), 'rec');
+  }, [transport, set]);
+  const hitPad = useCallback((i: number, vel: number) => {
+    const p = projectRef.current;
+    const pad = p.pads[i];
+    setPadFlash((f) => ({ ...f, [i]: (f[i] ?? 0) + 1 }));
+    const t = p.tracks.find((x) => x.id === pad?.trackId);
+    if (!t) return;
+    transport.audition(t, pad.note, vel);
+    trackedRecord(t.id, vel, pad.note);
+  }, [transport, trackedRecord]);
+  const midi = useMidi((note, vel) => {
+    const pad = padForNote(note);
+    if (pad >= 0) { hitPad(pad, vel); return; }
+    const p = projectRef.current;
+    const t = [p.tracks.find((x) => x.id === activeTrack), p.tracks.find((x) => x.id === 'melody')].find((x) => x && (x.kind === 'melody' || x.kind === 'bass'));
+    if (!t) return;
+    transport.audition(t, note, vel);
+    trackedRecord(t.id, vel, note);
+  });
+
+  const palette = ['#ff8fab', '#a0e7e5', '#fbe7c6', '#b4f8c8', '#c3b1e1', '#ffaebc'];
+  /** Legt (falls nötig) eine Sample-Spur an bzw. aktualisiert ihre Slices. */
+  const withSampleTrack = (p: Project, sampleId: string, slices?: number[]): { project: Project; trackId: string } => {
+    const id = `smp_${sampleId}`;
+    const meta = lib.list.find((s) => s.id === sampleId);
+    if (p.tracks.some((t) => t.id === id)) {
+      return { trackId: id, project: slices ? { ...p, tracks: p.tracks.map((t) => (t.id === id ? { ...t, slices } : t)) } : p };
+    }
+    const len = p.tracks[0]?.steps.length ?? 16;
+    const t: Track = {
+      id, name: (meta?.name ?? 'Sample').slice(0, 18), kind: 'sample', voice: 'sample', color: palette[p.tracks.length % palette.length], sampleId,
+      ...(slices ? { slices } : {}), steps: Array.from({ length: len }, defaultStep), mixer: defaultMixer(), volume: 0.8, pan: 0, mute: false, solo: false, locked: false,
+      params: { tune: 0, decay: 1, drive: 0 },
+    };
+    return { trackId: id, project: { ...p, tracks: [...p.tracks, t] } };
+  };
+  const assignPad = (i: number, trackId: string | null, note: number) =>
+    set((p) => ({ ...p, pads: p.pads.map((x, k) => (k === i ? { trackId, note } : x)) }), `pad:${i}`);
+  const assignSampleToPad = (sampleId: string, i: number) => {
+    set((p) => {
+      const r = withSampleTrack(p, sampleId);
+      return { ...r.project, engine: 'manual', pads: r.project.pads.map((x, k) => (k === i ? { trackId: r.trackId, note: 36 } : x)) };
+    });
+    setStatus(`Sample auf Pad ${i + 1} gelegt (neue Sample-Spur)`);
+  };
+  const chop = (sampleId: string, slices: number[]) => {
+    set((p) => {
+      const r = withSampleTrack(p, sampleId, slices);
+      return { ...r.project, engine: 'manual', pads: r.project.pads.map((x, k) => (k < slices.length ? { trackId: r.trackId, note: 36 + k } : x)) };
+    });
+    setView('pads');
+    setStatus(`${slices.length} Slices auf Pads 1–${Math.min(16, slices.length)} gelegt – spielbar und aufnehmbar`);
+  };
+  const removeTrack = (id: string) => {
+    set((p) => ({ ...p, engine: 'manual', tracks: p.tracks.filter((t) => t.id !== id), pads: p.pads.map((x) => (x.trackId === id ? { ...x, trackId: null } : x)) }));
+    setActiveTrack('kick');
+  };
+  const exportBars = (p: Project) => {
+    const longest = Math.max(...p.tracks.map((t) => t.steps.length));
+    return (longest / 16) * Math.max(1, Math.ceil(4 / (longest / 16)));
+  };
+  const bounce = async () => {
+    setStatus('Rendere Beat als Sample…');
+    try {
+      const p = projectRef.current;
+      const buf = await renderProject(p, exportBars(p));
+      const m = await lib.addChannels(`${p.name} (${exportBars(p)} Takte)`, toChannels(buf), buf.sampleRate);
+      setStatus(`Als Sample abgelegt: ${m.name}`);
+    } catch (e) { setStatus(`Bounce fehlgeschlagen: ${(e as Error).message}`); }
+  };
+  // Mixer-Änderungen sind keine „manuelle Bearbeitung“ der Musikdaten (engine bleibt)
+  const setMixer = (id: string, m: Mixer) => set((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? { ...t, mixer: m } : t)) }), `mix:${id}`);
+  const setFx = (fx: Fx) => set((p) => ({ ...p, fx }), 'fx');
+  const setFader = (id: string, patch: Partial<Track>) => set((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? { ...t, ...patch } : t)) }), `fader:${id}:${Object.keys(patch)[0]}`);
+  const pitched = track.kind === 'bass' || track.kind === 'melody' ? track : project.tracks.find((t) => t.kind === 'melody') ?? project.tracks.find((t) => t.kind === 'bass');
+
   /** Alle Generierungen/KI-Änderungen: respektieren Locks, ein Aufruf = ein Undo-Schritt. */
   const runActions = (actions: Action[], source: 'claude' | 'local'): string[] => {
     const { project: next, log } = applyActions(projectRef.current, actions);
@@ -155,8 +254,7 @@ export function App() {
   const exportWav = async () => {
     setStatus('Rendere WAV (Offline)…');
     try {
-      const longest = Math.max(...project.tracks.map((t) => t.steps.length));
-      const bars = (longest / 16) * Math.max(1, Math.ceil(4 / (longest / 16)));
+      const bars = exportBars(project);
       const buf = await renderProject(project, bars);
       download(`${project.name.replace(/[^\w#-]+/g, '_')}.wav`, encodeWav(buf), 'audio/wav');
       setStatus(`WAV exportiert (${bars} Takte, ${buf.sampleRate} Hz, 16 Bit)`);
@@ -222,15 +320,42 @@ export function App() {
       </section>
 
       <main className="main">
-        <Sequencer
-          project={project} playStep={playStep} selected={selected} activeTrack={track.id}
-          onToggle={toggleStep}
-          onAudition={(t) => transport.audition(t, t.steps.find((s) => s.on)?.note)}
-          onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }))}
-          onSelectTrack={setActiveTrack}
-          onLock={toggleLock}
-          onRegen={regenTrack}
-        />
+        <div className="leftcol">
+          <nav className="views" role="tablist" aria-label="Ansicht">
+            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer']] as const).map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
+            ))}
+          </nav>
+          {view === 'seq' && (
+            <Sequencer
+              project={project} playStep={playStep} selected={selected} activeTrack={track.id}
+              onToggle={toggleStep}
+              onAudition={(t) => transport.audition(t, t.steps.find((s) => s.on)?.note)}
+              onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }))}
+              onSelectTrack={setActiveTrack}
+              onLock={toggleLock}
+              onRegen={regenTrack}
+            />
+          )}
+          {view === 'roll' && (pitched ? (
+            <PianoRoll
+              project={project} track={pitched} playStep={playStep}
+              selected={selected?.trackId === pitched.id ? selected.index : null}
+              onSelect={(i) => { setActiveTrack(pitched.id); setSelected(i === null ? null : { trackId: pitched.id, index: i }); }}
+              onSteps={(steps, key) => patchTrack(pitched.id, (t) => ({ ...t, steps }), key)}
+              onAudition={(n) => transport.audition(pitched, n)}
+              onHarmonize={() => edit((p) => harmonize(p, pitched.id))}
+              onProgression={() => edit((p) => chordsFromProgression(p, pitched.id, pitched.kind === 'bass' ? 36 : 60))}
+              onQuantize={() => set((p) => quantizeTrack(p, pitched.id, 1))}
+            />
+          ) : <p className="hint">Keine melodische Spur vorhanden.</p>)}
+          {view === 'pads' && (
+            <Pads project={project} library={lib.list} flash={padFlash} recording={recording} quantize={quantizeRec} playing={playing} midi={midi}
+              onHit={hitPad} onRecording={setRecording} onQuantize={setQuantizeRec} onAssign={assignPad} onAssignSample={(i, sid) => assignSampleToPad(sid, i)} />
+          )}
+          {view === 'samples' && <SampleStudio project={project} lib={lib} transport={transport} onAssignPad={assignSampleToPad} onChop={chop} onBounce={bounce} setStatus={setStatus} />}
+          {view === 'mixer' && <MixerView project={project} transport={transport} selected={track.id} onSelect={setActiveTrack} onTrack={setFader} onMixer={setMixer} onFx={setFx} />}
+        </div>
         <div className="rightcol">
           <div className="tabs" role="tablist">
             {([['edit', 'Editor'], ['producer', 'KI Producer'], ['generator', 'DNA & Fusion']] as const).map(([id, label]) => (
@@ -243,6 +368,7 @@ export function App() {
           onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }), `trk:${id}:${Object.keys(patch)[0]}`)}
           onParams={(id, patch) => patchTrack(id, (t) => ({ ...t, params: { ...t.params, ...patch } }), `prm:${id}:${Object.keys(patch)[0]}`)}
           onStep={patchStep}
+          onRemove={track.kind === 'sample' ? removeTrack : undefined}
         />
           )}
           {tab === 'producer' && <ProducerPanel project={project} aiAvailable={aiAvailable} onActions={runActions} />}
