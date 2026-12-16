@@ -1,7 +1,9 @@
 import { eventsForSongStep, hasSong, songSteps } from '../core/arrangement';
 import { eventsForStep, stepDuration } from '../core/sequencer';
 import type { Project, Track } from '../core/types';
+import type { SynthPatch } from '../core/synthPatch';
 import { AudioGraph } from './graph';
+import { playPatch } from './synth';
 
 const LOOKAHEAD = 0.12; // s
 const TICK_MS = 25;
@@ -117,6 +119,12 @@ export class Transport {
     const project = this.getProject();
     if (!this.playing) { g.sync(project); this.syncedFor = project; }
     g.trigger(track, { trackId: track.id, time: g.ctx.currentTime + 0.002, vel, note: note ?? 36, dur: 0.4 });
+  }
+
+  /** Sound-Designer-Vorschau: spielt einen Patch direkt über den Master (ohne Spur). */
+  auditionPatch(patch: SynthPatch, note: number, vel = 0.9, drum = false, dur = 0.6): void {
+    const g = this.ensure();
+    playPatch(g.ctx, g.master, patch, g.ctx.currentTime + 0.002, vel, note, dur, { key: 'preview', drum });
   }
 
   /** Sample-Vorschau über den Master. Gibt eine Stop-Funktion zurück. */

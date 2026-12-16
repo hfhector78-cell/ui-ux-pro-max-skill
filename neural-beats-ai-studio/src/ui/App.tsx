@@ -5,6 +5,7 @@ import { encodeWav } from '../audio/wav';
 import { applyActions, type Action } from '../core/actions';
 import { generateProject } from '../core/generator';
 import { locate } from '../core/arrangement';
+import type { SynthPatch } from '../core/synthPatch';
 import { applySuggestions, type Suggestion } from '../core/mixAnalysis';
 import { regenerate } from '../core/regenerate';
 import { chordsFromProgression, harmonize } from '../core/chords';
@@ -27,6 +28,7 @@ import { PianoRoll } from './PianoRoll';
 import { ArrangementView } from './ArrangementView';
 import { ExportStudio } from './ExportStudio';
 import { MixAssistant } from './MixAssistant';
+import { SoundDesigner } from './SoundDesigner';
 import { SampleStudio } from './SampleStudio';
 import { useMidi } from './useMidi';
 import { useSampleLibrary } from './useSampleLibrary';
@@ -58,7 +60,7 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'edit' | 'producer' | 'generator'>('edit');
   const [aiAvailable, setAiAvailable] = useState(false);
-  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer' | 'arrange' | 'mixai' | 'export'>('seq');
+  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer' | 'arrange' | 'mixai' | 'export' | 'sound'>('seq');
   const [songPlaying, setSongPlaying] = useState(false);
   const [songLoop, setSongLoop] = useState(true);
   const [padFlash, setPadFlash] = useState<Record<number, number>>({});
@@ -195,6 +197,29 @@ export function App() {
     });
     setView('pads');
     setStatus(`${slices.length} Slices auf Pads 1–${Math.min(16, slices.length)} gelegt – spielbar und aufnehmbar`);
+  };
+  /** Sound Designer → neue Synth-Spur (Starter-Pattern: Step 1 und 9, damit sofort etwas zu hören ist). */
+  const newSynthTrack = (name: string, kind: 'drum' | 'bass' | 'melody', patch: SynthPatch) => {
+    set((p) => {
+      let n = 1; while (p.tracks.some((t) => t.id === `syn${n}`)) n++;
+      const len = p.tracks[0]?.steps.length ?? 16;
+      const root = (kind === 'bass' ? 36 : 60) + p.key.root;
+      const t: Track = {
+        id: `syn${n}`, name: name.slice(0, 24), kind, voice: 'synth', color: palette[p.tracks.length % palette.length], patch,
+        steps: Array.from({ length: len }, (_, i) => ({ ...defaultStep(), on: i % 16 === 0 || i % 16 === 8, note: kind === 'drum' ? 36 : root })),
+        mixer: defaultMixer(), volume: 0.8, pan: 0, mute: false, solo: false, locked: false, params: { tune: 0, decay: 1, drive: 0 },
+      };
+      return { ...p, engine: 'manual', tracks: [...p.tracks, t] };
+    });
+    setStatus(`Neue Synth-Spur „${name}“ (Step 1 und 9 aktiv) – im Sequencer/Piano Roll weiter editieren`);
+  };
+  const applyPatch = (id: string, patch: SynthPatch) => {
+    set((p) => ({ ...p, engine: 'manual', tracks: p.tracks.map((t) => (t.id === id && !t.locked ? { ...t, voice: 'synth' as const, patch } : t)) }));
+    setStatus('Klang der Spur ersetzt (Pattern unverändert)');
+  };
+  const patchToSample = async (name: string, ch: Float32Array[], sr: number) => {
+    const m = await lib.addChannels(name, ch, sr, false);
+    setStatus(`Als Sample in der Bibliothek: ${m.name} (parametrisch gerendert)`);
   };
   const removeTrack = (id: string) => {
     set((p) => ({ ...p, engine: 'manual', tracks: p.tracks.filter((t) => t.id !== id), pads: p.pads.map((x) => (x.trackId === id ? { ...x, trackId: null } : x)) }));
@@ -342,7 +367,7 @@ export function App() {
       <main className="main">
         <div className="leftcol">
           <nav className="views" role="tablist" aria-label="Ansicht">
-            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer'], ['arrange', 'Arrangement'], ['mixai', 'KI Mix'], ['export', 'Export']] as const).map(([id, label]) => (
+            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer'], ['arrange', 'Arrangement'], ['sound', 'Sound Designer'], ['mixai', 'KI Mix'], ['export', 'Export']] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
             ))}
           </nav>
@@ -378,6 +403,7 @@ export function App() {
             <ArrangementView project={project} songStep={songPlaying ? playStep : -1} songPlaying={songPlaying} loop={songLoop} onLoop={setSongLoop}
               onPlaySong={playSong} onChange={(fn, key) => set(fn, key)} setStatus={setStatus} />
           )}
+          {view === 'sound' && <SoundDesigner project={project} transport={transport} aiAvailable={aiAvailable} activeTrack={track} onApplyTrack={applyPatch} onNewTrack={newSynthTrack} onToSample={patchToSample} setStatus={setStatus} />}
           {view === 'mixai' && <MixAssistant project={project} setStatus={setStatus} onApply={(l: Suggestion[]) => set((p) => applySuggestions(p, l))} />}
           {view === 'export' && <ExportStudio project={project} download={download} setStatus={setStatus} onRestore={(p, n) => { set(p); setStatus(`Projekt wiederhergestellt (${n} Samples) – Sample-Bibliothek wird neu geladen`); void lib.reload(); }} />}
           {view === 'mixer' && <MixerView project={project} transport={transport} selected={track.id} onSelect={setActiveTrack} onTrack={setFader} onMixer={setMixer} onFx={setFx} />}
@@ -394,7 +420,7 @@ export function App() {
           onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }), `trk:${id}:${Object.keys(patch)[0]}`)}
           onParams={(id, patch) => patchTrack(id, (t) => ({ ...t, params: { ...t.params, ...patch } }), `prm:${id}:${Object.keys(patch)[0]}`)}
           onStep={patchStep}
-          onRemove={track.kind === 'sample' ? removeTrack : undefined}
+          onRemove={track.kind === 'sample' || track.voice === 'synth' ? removeTrack : undefined}
         />
           )}
           {tab === 'producer' && <ProducerPanel project={project} aiAvailable={aiAvailable} onActions={runActions} />}

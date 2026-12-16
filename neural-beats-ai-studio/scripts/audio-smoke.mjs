@@ -12,9 +12,11 @@ const API_PORT = 8787;
 let upstreamSawKey = null;
 const fake = http.createServer((req, res) => {
   upstreamSawKey = req.headers['x-api-key'];
-  req.resume();
+  let raw = '';
+  req.on('data', (c) => (raw += c));
   req.on('end', () => {
     res.writeHead(200, { 'content-type': 'application/json' });
+    if (raw.includes('Sound-Designer')) return res.end(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ name: 'Fake Bell', kind: 'melody', reply: 'Fake-Patch.', patch: { osc1: { wave: 'fm' }, fm: { ratio: 3.5, index: 99 }, gain: 50 } }) }] }));
     res.end(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ reply: 'Tempo auf 100 gesenkt (Fake-Upstream).', actions: [{ type: 'set_params', bpm: 100 }] }) }] }));
   });
 });
@@ -394,6 +396,87 @@ try {
   const nSug = await page.locator('.sugs li').count();
   console.log('KI-Mix UI:', lufsTxt, '· Vorschläge:', nSug);
   if (!/LUFS/.test(lufsTxt)) fail('KI-Mix: keine Lautheit');
+
+  // ===== Phase 5 =====
+  const p5 = await page.evaluate(async () => {
+    const { designFromText, cleanPatch } = await import('/src/core/synthPatch.ts');
+    const { renderPatch } = await import('/src/audio/soundRender.ts');
+    const { generateProject } = await import('/src/core/generator.ts');
+    const { renderProject } = await import('/src/audio/offline.ts');
+    const { bandEnergy } = await import('/src/core/mixAnalysis.ts');
+    const stat = (ch) => { let pk = 0, s = 0, n = 0, nan = 0; for (const c of ch) for (let i = 0; i < c.length; i++) { const v = c[i]; if (v !== v || !isFinite(v)) { nan++; continue; } pk = Math.max(pk, Math.abs(v)); s += v * v; n++; } return { peak: pk, rms: Math.sqrt(s / n), nan }; };
+    const rmsAt = (c, a, b) => { let s = 0; for (let i = a; i < b; i++) s += c[i] * c[i]; return Math.sqrt(s / Math.max(1, b - a)); };
+    const texts = ['Tiefe verzerrte 808', 'Warme analoge Bassline', 'Harte Techno-Kick', 'Metallische Snare', 'Atmosphärischer Synthesizer', 'Düsterer Bell-Sound', 'Cinematic Pad', 'Kurze aggressive Percussion'];
+    const out = { sounds: [] };
+    for (const t of texts) {
+      const d = designFromText(t);
+      const ch = await renderPatch(d.patch, { note: d.kind === 'bass' ? 36 : 60, drum: d.kind === 'drum' });
+      const again = await renderPatch(d.patch, { note: d.kind === 'bass' ? 36 : 60, drum: d.kind === 'drum' });
+      const s = stat(ch);
+      let diff = 0; for (let i = 0; i < ch[0].length; i++) diff = Math.max(diff, Math.abs(ch[0][i] - again[0][i]));
+      const n = ch[0].length;
+      out.sounds.push({ t, kind: d.kind, peak: +s.peak.toFixed(3), rms: +s.rms.toFixed(4), nan: s.nan, repro: diff < 1e-6, tailRatio: +(rmsAt(ch[0], Math.floor(n * 0.9), n) / Math.max(1e-9, rmsAt(ch[0], 0, Math.floor(n * 0.2)))).toFixed(3) });
+    }
+    // Klang folgt den Parametern: dunkel vs. hell (Höhenanteil), Tonhöhe der 808, Pitch-Envelope der Kick
+    const hi = async (txt) => { const d = designFromText(txt); const c = await renderPatch(d.patch, { note: 48, seconds: 1.2 }); const b = bandEnergy(c, 44100); return b.highmid; };
+    out.darkVsBright = { dark: +(await hi('dunkle Bassline')).toFixed(1), bright: +(await hi('helle Bassline')).toFixed(1) };
+    const f808 = await renderPatch(designFromText('808').patch, { note: 36, seconds: 1.5 });
+    const b8 = bandEnergy(f808, 44100); out.f808 = { sub: +b8.sub.toFixed(1), bass: +b8.bass.toFixed(1), mid: +b8.mid.toFixed(1) };
+    const kickP = designFromText('kick').patch; const k0 = await renderPatch(kickP, { drum: true, seconds: 0.5 }); const flat = await renderPatch({ ...kickP, pitchEnv: { amount: 0, decay: 0.05 } }, { drum: true, seconds: 0.5 });
+    const zc = (c, a, b) => { let z = 0; for (let i = a + 1; i < b; i++) if ((c[i - 1] < 0) !== (c[i] < 0)) z++; return z / ((b - a) / 44100) / 2; };
+    out.kickPitch = { early: Math.round(zc(k0[0], 0, 1200)), late: Math.round(zc(k0[0], 5000, 7000)), flatEarly: Math.round(zc(flat[0], 0, 1200)) };
+    // Extreme Eingaben bleiben endlich und begrenzt
+    const crazy = cleanPatch({ osc1: { wave: 'fm', octave: 99 }, fm: { ratio: 1e9, index: 1e9 }, filter: { cutoff: 1e9, res: 1e9, env: 99 }, amp: { a: 1e9, d: 1e9, r: 1e9 }, dist: 9, sat: 9, gain: 9, lfo: { target: 'filter', rate: 1e9, depth: 9 } });
+    const cs = stat(await renderPatch(crazy, { seconds: 1.5 }));
+    out.crazy = { peak: +cs.peak.toFixed(3), nan: cs.nan };
+    // Synth-Spur im echten Mixer-Graph (Offline) → Stem
+    const base = generateProject({ genre: 'trap', seed: 3, steps: 16 });
+    const d = designFromText('Warme analoge Bassline');
+    const q = { ...base, tracks: [...base.tracks, { ...base.tracks[0], id: 'syn1', name: 'Synth', kind: 'bass', voice: 'synth', patch: d.patch, steps: base.tracks[0].steps.map((s, i) => ({ ...s, on: i % 4 === 0, note: 36 })) }] };
+    const stem = await renderProject(q, { bars: 1, only: ['syn1'] });
+    out.synthStem = +stat([stem.getChannelData(0), stem.getChannelData(1)]).rms.toFixed(4);
+    return out;
+  });
+  console.log('Phase 5 Klang:', JSON.stringify(p5));
+  for (const s of p5.sounds) {
+    if (s.nan || s.peak < 0.02 || s.peak > 1.2 || !s.repro) fail(`Sound „${s.t}“: peak=${s.peak} nan=${s.nan} repro=${s.repro}`);
+    if (s.kind === 'drum' && !(s.tailRatio < 0.2)) fail(`Drum „${s.t}“ klingt nicht aus (${s.tailRatio})`);
+  }
+  if (!(p5.darkVsBright.bright > p5.darkVsBright.dark + 3)) fail('„hell“ nicht heller als „dunkel“');
+  if (!(Math.max(p5.f808.sub, p5.f808.bass) > p5.f808.mid + 15)) fail('808 hat keinen Tiefbass-Schwerpunkt');
+  if (!(p5.kickPitch.early > p5.kickPitch.late * 1.4 && p5.kickPitch.early > p5.kickPitch.flatEarly * 1.3)) fail('Kick-Pitch-Envelope wirkt nicht');
+  if (p5.crazy.nan || p5.crazy.peak > 1.5) fail('Extreme Patch-Werte nicht begrenzt');
+  if (!(p5.synthStem > 0.003)) fail('Synth-Spur im Mixer stumm');
+
+  // UI: Sound Designer
+  await page.getByRole('tab', { name: 'Sound Designer' }).click();
+  await page.getByLabel('Sound beschreiben').fill('Düsterer Bell-Sound');
+  await page.getByRole('button', { name: 'Lokal erzeugen' }).click();
+  const rulesN = await page.locator('.sound .rules li').count();
+  const typ = await page.locator('.sound .chip').first().textContent();
+  console.log('Sound-UI: Regeln', rulesN, '·', typ);
+  if (rulesN < 2 || !/Lokale Regel-Engine/.test(typ)) fail('Sound Designer: lokale Erzeugung nicht sichtbar gekennzeichnet');
+  const cutoffBefore = await page.locator('.synthgrid .slider', { hasText: 'Cutoff' }).locator('output').textContent();
+  await page.locator('.synthgrid .slider', { hasText: 'Cutoff' }).locator('input').fill('900');
+  const chip2 = await page.locator('.sound .chip').first().textContent();
+  if (!/Manuell/.test(chip2)) fail('Manuelle Änderung wird nicht gekennzeichnet');
+  console.log('Cutoff', cutoffBefore, '→', await page.locator('.synthgrid .slider', { hasText: 'Cutoff' }).locator('output').textContent());
+  await page.getByRole('button', { name: 'Mit Claude erzeugen' }).click();
+  await page.waitForFunction(() => /Claude/.test(document.querySelector('.sound .chip')?.textContent ?? ''), null, { timeout: 15000 });
+  const idx = await page.locator('.synthgrid .slider', { hasText: 'FM-Index' }).locator('output').textContent();
+  console.log('Claude-Patch (Fake) geklemmt: FM-Index', idx);
+  if (parseFloat(idx) > 12) fail('Claude-Patch nicht geklemmt');
+  const nTracks0 = await page.evaluate(() => document.querySelectorAll('.strip').length);
+  void nTracks0;
+  await page.getByRole('button', { name: 'Als neue Spur' }).click();
+  await page.getByRole('tab', { name: 'Step Sequencer' }).click();
+  const hasSynthRow = await page.getByText('Fake Bell').count();
+  console.log('Neue Synth-Spur im Sequencer:', hasSynthRow > 0);
+  if (!hasSynthRow) fail('Neue Synth-Spur fehlt im Sequencer');
+  await page.getByRole('button', { name: 'Play' }).click();
+  const sPeak = await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 1500)); return document.querySelector('.strip.master small')?.textContent ?? ''; });
+  await page.getByRole('button', { name: 'Stop' }).click();
+  void sPeak;
 
   if (errors.length) fail('Konsolenfehler: ' + errors.join(' | '));
 } finally {

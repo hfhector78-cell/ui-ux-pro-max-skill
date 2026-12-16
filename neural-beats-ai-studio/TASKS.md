@@ -4,7 +4,9 @@
 Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
-- Phase 5: erweiterte Soundgenerierung/Sound-Designer-KI, optionale generative Audio-KI, Desktop-Version, VST3-Prüfung, Plugin-Architektur
+- Echtes neuronales Audio-Modell hinter `AudioGenerator` (Server/lokal), Patch-Preset-Bibliothek, polyphoner Synth mit Glide je Stimme, Aufnahme der Sound-Designer-Tastatur
+- Desktop-App (Electron) und ggf. VST3/CLAP – Plan in DESKTOP_VST3.md
+- Service-Worker-Update-Hinweis in der UI
 - Arrangement: Audio-Clips auf der Timeline, Übergangs-Effekte (Riser/Crash), Abschnitts-Voice-Overrides, Drag-and-drop der Abschnitte
 - Automation: weitere Parameter (Sends, EQ, Pan, Tempo), Aufnahme von Reglerbewegungen
 - Mastering: True-Peak-Limiter/Mastering-EQ im Master-Bus, damit Lautheitsziele erreichbar werden

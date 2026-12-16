@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "server": "node server/index.mjs",
     "test": "vitest run",
-    "test:audio": "node scripts/audio-smoke.mjs"
+    "test:audio": "node scripts/audio-smoke.mjs",
+    "test:pwa": "node scripts/pwa-smoke.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

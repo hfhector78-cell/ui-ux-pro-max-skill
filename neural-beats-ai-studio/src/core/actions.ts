@@ -23,7 +23,7 @@ export type Action =
   | { type: 'evolve'; sectionId?: string; amount: number };
 
 const KIND_VOICES: Record<TrackKind, Voice[]> = {
-  drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc'], bass: ['808', 'sub', 'saw'], melody: ['pluck', 'keys', 'pad'], sample: ['sample'],
+  drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc', 'synth'], bass: ['808', 'sub', 'saw', 'synth'], melody: ['pluck', 'keys', 'pad', 'synth'], sample: ['sample'],
 };
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const numIn = (v: unknown, lo: number, hi: number): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : undefined);

@@ -1,0 +1,11 @@
+{
+  "name": "NEURAL BEATS AI STUDIO",
+  "short_name": "Neural Beats",
+  "description": "KI-gestützte Beatmaschine und Musikproduktions-Studio im Browser",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

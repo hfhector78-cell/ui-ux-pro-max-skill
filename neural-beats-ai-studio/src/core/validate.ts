@@ -1,6 +1,7 @@
 import { SCALES, clamp, type ScaleName } from './theory';
 import type { Mixer, Pad } from './types';
 import { defaultPads } from './generator';
+import { cleanPatch } from './synthPatch';
 import { AUTOMATION_PARAMS, SECTION_KINDS, type AutomationLane, type Section } from './types';
 import { DNA_KEYS, defaultDna, defaultFx, defaultMixer, defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
 
@@ -11,9 +12,9 @@ import { DNA_KEYS, defaultDna, defaultFx, defaultMixer, defaultStep, type Projec
 export type ValidationResult = { ok: true; project: Project; warnings: string[] } | { ok: false; errors: string[] };
 
 const KIND_VOICES: Record<TrackKind, Voice[]> = {
-  drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc'],
-  bass: ['808', 'sub', 'saw'],
-  melody: ['pluck', 'keys', 'pad'],
+  drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc', 'synth'],
+  bass: ['808', 'sub', 'saw', 'synth'],
+  melody: ['pluck', 'keys', 'pad', 'synth'],
   sample: ['sample'],
 };
 
@@ -131,6 +132,7 @@ export function validateProject(raw: unknown): ValidationResult {
       ...(typeof t.sampleId === 'string' && /^[\w-]{1,64}$/.test(t.sampleId) ? { sampleId: t.sampleId } : {}),
       ...(Array.isArray(t.slices) ? { slices: t.slices.slice(0, 64).map((x) => num(x, 0, 0, 3600)).sort((a, b) => a - b) } : {}),
       ...(t.loop === true ? { loop: true } : {}),
+      ...(t.voice === 'synth' ? { patch: cleanPatch(t.patch) } : {}),
       volume: num(t.volume, 0.8, 0, 1),
       pan: num(t.pan, 0, -1, 1),
       mute: t.mute === true,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 – Phase 5: Next Generation
+- Sound Designer: `core/synthPatch.ts` (Patch-Modell, `cleanPatch`, Text → Patch mit Regelliste, 6 Wavetables), `audio/synth.ts` (Synth), `audio/soundRender.ts` (Offline-Render), UI-Ansicht „Sound Designer“, Voice `synth` mit `Track.patch` (validiert, gespeichert, MIDI-Export als Perc/Noten).
+- Backend: `/api/sound` (Claude liefert nur Parameter; Client klemmt per `cleanPatch`); Prompt `SOUND_PROMPT`.
+- Plugin-Architektur `core/plugins.ts` + `AudioGenerator`-Schnittstelle (parametrisch/neuronal); eingebauter parametrischer Anbieter.
+- PWA: Manifest, Icon, Service Worker (App-Shell offline); `npm run test:pwa`. Fix (vom Test gefunden): Cache-Treffer scheiterten am `Vary`-Header → `ignoreVary`.
+- Doku: DESKTOP_VST3.md (Desktop-/VST3-Bewertung, nichts davon gebaut).
+- Tests: 133 Unit-/Backend-Tests (22 neu) + Smoke-Test-Erweiterung (Klangmessungen, UI) + PWA-Smoke.
+
 ## 0.4.0 – Phase 4: Advanced Production
 - Datenmodell: `Project.arrangement` (Abschnitte mit aktiven Spuren, Pattern-Blöcken, Velocity) und `Project.automation` (Lanes); alte Projekte laden mit leeren Listen. Validierung klemmt/verwirft kaputte Abschnitte und Lanes.
 - Song-Modus: `eventsForSongStep`/`collectEvents` (reine Funktionen) für Echtzeit, Offline-Render und MIDI-Export aus einer Quelle; Transport mit Song-Wiedergabe, Loop-Option, Start ab Abschnitt.

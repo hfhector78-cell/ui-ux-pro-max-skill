@@ -3,8 +3,9 @@ import type { ScaleName } from './theory';
 export type DrumVoice = 'kick' | 'snare' | 'clap' | 'hatC' | 'hatO' | 'perc';
 export type BassVoice = '808' | 'sub' | 'saw';
 export type MelodyVoice = 'pluck' | 'keys' | 'pad';
-export type Voice = DrumVoice | BassVoice | MelodyVoice | 'sample';
+export type Voice = DrumVoice | BassVoice | MelodyVoice | 'sample' | 'synth';
 export type TrackKind = 'drum' | 'bass' | 'melody' | 'sample';
+export type { SynthPatch } from './synthPatch';
 
 export const STEP_COUNTS = [16, 32, 64, 128] as const;
 
@@ -91,6 +92,8 @@ export interface Track {
   slices?: number[];
   /** Sample-Spuren: Schleife über die Notenlänge (Loop-Punkte aus der Bibliothek) */
   loop?: boolean;
+  /** Voice 'synth': Sound-Designer-Patch */
+  patch?: import('./synthPatch').SynthPatch;
   mixer: Mixer;
   volume: number;
   pan: number;

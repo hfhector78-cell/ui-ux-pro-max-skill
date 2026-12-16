@@ -2,7 +2,7 @@
 
 | Befehl | Prüft |
 |---|---|
-| `npm test` | Vitest (111 Tests): Phase 4: Arrangement/Song-Events, Validierung von Abschnitten/Lanes, Automation, Evolution (Betonung bleibt, Fills, Build-up-Dichte, Locks), KI-Aktionen `arrange`/`evolve`, MIDI-Round-Trip, ZIP/CRC, BS.1770-Lautheit (−20-dBFS-Sinus ≈ −20 LUFS, Gating, Kanalsumme), Bandenergie, Mix-Regeln, Backup; Phase 3: DSP (Pitch/Stretch/Fades), Transienten-/BPM-/Tonart-Erkennung an synthetischen Signalen, Akkorde, Aufnahme/Quantisierung, MIDI-Parser, Modell-Migration/-Klemmung; davor: RNG, Theorie, Generator, Sequencer, Validierung, WAV; Phase 2: DNA-Wirkung je Regler, Fusion, Lock/Regeneration, Aktions-Sanitizing, lokaler Producer, Analyse; Backend gegen Fake-Upstream (Schlüssel-Leck, Filter, Fehlerfälle, Limits) |
+| `npm test` | Vitest (133 Tests): Phase 5: Patch-Klemmung/Idempotenz, Text → Patch (8 Beispiele + Modifikator-Richtung), Wavetables, Synth-Spuren in Projekt/Sequencer/MIDI, Plugin-Registry, Backend `/api/sound`; Phase 4: Phase 4: Arrangement/Song-Events, Validierung von Abschnitten/Lanes, Automation, Evolution (Betonung bleibt, Fills, Build-up-Dichte, Locks), KI-Aktionen `arrange`/`evolve`, MIDI-Round-Trip, ZIP/CRC, BS.1770-Lautheit (−20-dBFS-Sinus ≈ −20 LUFS, Gating, Kanalsumme), Bandenergie, Mix-Regeln, Backup; Phase 3: DSP (Pitch/Stretch/Fades), Transienten-/BPM-/Tonart-Erkennung an synthetischen Signalen, Akkorde, Aufnahme/Quantisierung, MIDI-Parser, Modell-Migration/-Klemmung; davor: RNG, Theorie, Generator, Sequencer, Validierung, WAV; Phase 2: DNA-Wirkung je Regler, Fusion, Lock/Regeneration, Aktions-Sanitizing, lokaler Producer, Analyse; Backend gegen Fake-Upstream (Schlüssel-Leck, Filter, Fehlerfälle, Limits) |
 | `npm run typecheck` | TypeScript strict |
 | `npm run build` | Typecheck + Vite-Build |
 | `npm run test:audio` | Headless Chromium: Offline-Render aller Genres (kein NaN, kein Clipping > 0.99, RMS > 0.01, reproduzierbar), Echtzeit-Play (Signal am Master, Playhead, Stop-Stille), Step-Toggle + Undo; Track Lock über „Neuer Beat“; KI Producer lokal und über Backend (Fake-Upstream, Schlüssel nicht im Browser-Request); DNA/Fusion-Renders; Varianten |
@@ -11,6 +11,10 @@ Phase 3 im Smoke-Test: Offline-Messungen (Sidechain-Ducking, EQ +18 dB, Tiefpass
 
 Phase 4 im Smoke-Test: Song-Länge/Pegel/NaN, Drop lauter als Breakdown, Master- und Filter-Automation wirken (Pegelverhältnis), Stem behält Sidechain, Loop exakt `bars` Takte lang, MP3-Sync-Header und Größe ≈ Bitrate·Dauer, Mix-Assistent senkt den Peak im geschlossenen Kreis, UI: Arrangement erstellen/abspielen, Automation-Punkt setzen, Downloads (WAV/MP3/MIDI/ZIP per Python `zipfile`/Drum-MIDI/Loop/Backup), KI-Mix-Messung.
 
-Nicht getestet: **Hörqualität von MP3/Fills/Evolution**, **MIDI-Datei in einer echten DAW** (nur eigener Round-Trip-Leser), **MIDI-Hardware**, MP3-Decoding, andere Browser, echte Claude-API (kein Schlüssel/Netz in der Testumgebung).
+`npm run test:pwa` (nach `npm run build`): Service Worker aktiv, App-Shell gecacht, Manifest, **Offline-Reload**, lokaler Beat offline.
+
+Phase 5 im Smoke-Test: die 8 Beispiel-Sounds rendern endlich, nicht stumm, ohne Übersteuerung und reproduzierbar (Drums klingen aus); „hell“ hat mehr Höhen als „dunkel“; 808 hat den Schwerpunkt im Sub-Bereich; Pitch-Envelope der Kick ist messbar; extreme Patch-Werte bleiben begrenzt; Synth-Spur im Mixer-Graph; UI: lokal erzeugen (gekennzeichnet), manuell ändern, Claude-Patch (Fake-Upstream) wird geklemmt, neue Spur im Sequencer.
+
+Nicht getestet: **Wie die Sounds klingen**, **Hörqualität von MP3/Fills/Evolution**, **MIDI-Datei in einer echten DAW** (nur eigener Round-Trip-Leser), **MIDI-Hardware**, MP3-Decoding, andere Browser, echte Claude-API (kein Schlüssel/Netz in der Testumgebung).
 
 Nicht automatisiert: Hörqualität, MIDI-Hardware, andere Browser.

@@ -1,6 +1,8 @@
 import { midiToFreq } from '../core/theory';
 import type { Track } from '../core/types';
 import { sampleBuffers } from './samples';
+import { defaultPatch } from '../core/synthPatch';
+import { playPatch } from './synth';
 
 /**
  * Parametrische Echtzeit-Synthese (subtraktiv / FM / Rauschen). KEINE neuronale Audioerzeugung.
@@ -301,5 +303,6 @@ export function playVoice(ctx: BaseAudioContext, out: AudioNode, track: Track, t
     case 'keys': return keys(ctx, out, t, v, note, dur, p);
     case 'pad': return pad(ctx, out, t, v, note, dur, p);
     case 'sample': return sample(ctx, out, track, t, v, note, dur);
+    case 'synth': return playPatch(ctx, out, track.patch ?? defaultPatch(), t, v, note, dur, { key: track.id, drum: track.kind === 'drum' });
   }
 }

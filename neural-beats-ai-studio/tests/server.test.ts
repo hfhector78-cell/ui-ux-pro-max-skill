@@ -17,7 +17,8 @@ beforeAll(async () => {
     req.on('end', () => {
       lastUpstream = { headers: req.headers, body: JSON.parse(b) };
       if (upstreamMode === 'fail') { res.writeHead(500); return res.end('boom SECRET-DETAIL'); }
-      const text = upstreamMode === 'garbage' ? 'keine ahnung' : 'Klar!\n' + JSON.stringify({ reply: 'Düsterer Trap.', actions: [{ type: 'generate', genre: 'trap' }, { type: 'rm_rf' }] });
+      const isSound = String(JSON.parse(b).system).includes('Sound-Designer');
+      const text = upstreamMode === 'garbage' ? 'keine ahnung' : isSound ? 'Hier:\n' + JSON.stringify({ name: 'Tiefe 808', kind: 'bass', reply: 'Sinus mit Pitch-Sweep.', patch: { osc1: { wave: 'sine' }, gain: 5 } }) : 'Klar!\n' + JSON.stringify({ reply: 'Düsterer Trap.', actions: [{ type: 'generate', genre: 'trap' }, { type: 'rm_rf' }] });
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ content: [{ type: 'text', text }] }));
     });
@@ -82,5 +83,29 @@ describe('Backend', () => {
   it('extractJson', () => {
     expect(extractJson('x {"a":1} y')).toEqual({ a: 1 });
     expect(extractJson('nix')).toBeNull();
+  });
+});
+
+describe('Backend /api/sound', () => {
+  const sound = (b: string, body: unknown) => fetch(`${b}/api/sound`, { method: 'POST', body: JSON.stringify(body) });
+  it('liefert Name/Typ/Patch; Beschreibung geht als Daten ohne Projekt-Summary an Claude; Schlüssel nicht im Body', async () => {
+    upstreamMode = 'ok';
+    const r = await sound(base, { message: 'Tiefe verzerrte 808' });
+    expect(r.status).toBe(200);
+    const j = await r.json();
+    expect(j).toMatchObject({ name: 'Tiefe 808', kind: 'bass' });
+    expect(typeof j.patch).toBe('object');
+    expect(JSON.stringify(j)).not.toContain('sk-test');
+    expect(lastUpstream!.headers['x-api-key']).toBe('sk-test-123');
+    expect(lastUpstream!.body.system).toContain('Sound-Designer');
+    expect(lastUpstream!.body.messages[0].content).toContain('Tiefe verzerrte 808');
+  });
+  it('lehnt leere/zu lange Beschreibungen ab, ohne Schlüssel 503, Müll-Antwort 502', async () => {
+    expect((await sound(base, { message: '' })).status).toBe(400);
+    expect((await sound(base, { message: 'x'.repeat(2001) })).status).toBe(400);
+    expect((await sound(baseNoKey, { message: 'kick' })).status).toBe(503);
+    upstreamMode = 'garbage';
+    expect((await sound(base, { message: 'kick' })).status).toBe(502);
+    upstreamMode = 'ok';
   });
 });

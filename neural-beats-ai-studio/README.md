@@ -1,7 +1,7 @@
 # NEURAL BEATS AI STUDIO
 
 KI-gestützte, vollständig editierbare Beatmaschine / generative DAW im Browser.
-**Stand: Phase 4 – Advanced Production (lauffähig, Phasen 1–3 enthalten).** Siehe [ROADMAP.md](ROADMAP.md).
+**Stand: Phase 5 – Next Generation (lauffähig, Phasen 1–4 enthalten; Desktop/VST3 nur bewertet).** Siehe [ROADMAP.md](ROADMAP.md).
 
 ## Schnellstart
 
@@ -57,6 +57,15 @@ Drei neue Ansichten: **Arrangement · KI Mix · Export**.
 - **Export Studio:** WAV, **MP3** (LAME, 128–320 kbit/s), nahtloser **Loop-Export**, **Stems** (ZIP mit WAV je Spur + MIDI), **MIDI** (SMF Typ 1, Drums auf Kanal 10/GM, entspricht dem Klang inkl. Swing, Ratchets, Akkorden), Drum-Pattern als MIDI und WAV, **Backup inkl. Samples** (JSON) und Wiederherstellung. Alle Audio-Exporte rendern offline.
 - **KI-Producer:** neue Aktionen `arrange` und `evolve` (Chat: „erstelle ein Arrangement“, „entwickle den Beat weiter“), validiert und über Locks/Undo abgesichert.
 
+## Was in Phase 5 dazukam
+
+- **KI Sound Designer** (Ansicht „Sound Designer“): Beschreibung („Tiefe verzerrte 808“, „Warme analoge Bassline“, „Harte Techno-Kick“, „Metallische Snare“, „Atmosphärischer Synthesizer“, „Düsterer Bell-Sound“, „Cinematic Pad“, „Kurze aggressive Percussion“ …) → **Synthesizer-Parameter**. Der Synth bietet subtraktive Synthese (Sinus/Dreieck/Säge/Rechteck, zweiter Oszillator, Sub), **FM**, **Wavetable** (6 eigene additive Tabellen), Noise-Generator, ADSR, Filter (LP/HP/BP) mit Filterhüllkurve, LFO (Pitch/Filter/Amp), Pitch-Envelope, Portamento/Glide, Sättigung und Verzerrung. Alle Regler sind editierbar; Ergebnis als neue Spur, auf eine Spur anwenden oder als Sample rendern.
+- Zwei Quellen, **klar gekennzeichnet**: „Lokale Regel-Engine“ (Archetyp + Modifikatoren, mit Liste der angewendeten Regeln) oder „Claude“ (nur Parameter, über `/api/sound`, client-seitig geklemmt). **Das ist parametrische Synthese, keine neuronale Audioerzeugung.**
+- **Schnittstelle für generative Audio-KI:** `AudioGenerator` (`src/core/plugins.ts`) mit `kind: 'parametric' | 'neural'`. Eingebaut ist nur der parametrische Anbieter; **es ist kein neuronales Modell enthalten**, die UI sagt das.
+- **Plugin-Architektur:** `registerPlugin({ genres, archetypes, generators })`.
+- **PWA / Offline-Installation:** App-Shell wird gecacht, die App startet offline (`npm run test:pwa`).
+- **Desktop & VST3:** Bewertung und Plan in [DESKTOP_VST3.md](DESKTOP_VST3.md) – **nichts davon ist gebaut**.
+
 ## Ehrliche Einschränkungen
 
 - Der Claude-Pfad wurde **nur gegen einen Fake-Upstream getestet** (Protokoll, Schlüsselhandling, Filter, Fehlerfälle). Ein echter Aufruf der Claude-API wurde in dieser Umgebung nicht ausgeführt (kein Schlüssel/Netz). Qualität der Claude-Antworten ist daher ungetestet; das Modell ist per `ANTHROPIC_MODEL` konfigurierbar.
@@ -77,5 +86,8 @@ Drei neue Ansichten: **Arrangement · KI Mix · Export**.
 - **Stems** enthalten Kanal-FX, Sends und Sidechain-Ducking der Spur, summieren sich aber wegen Master-Kompressor/Soft-Clip nicht bit-genau zum Master.
 - **MP3** über @breezystack/lamejs (LGPL-3.0) – wird erst beim Export nachgeladen (eigener Chunk, ~170 KB). Lizenzpflichten bei Weitergabe des Pakets beachten. **MIDI-Export enthält keine Automation und keine Sample-Audiodaten** (Sample-Spuren nur als Noten).
 - **Render-Zeit:** Offline-Renderings laufen in der CI/Sandbox ungefähr in Echtzeit (Software-Audio); auf echten Rechnern ist das deutlich schneller. Stem-Export und Mix-Messung rendern je Spur einmal (daher bei langen Songs lang) – Fortschritt wird angezeigt.
-- Noch nicht umgesetzt: Beginner-/Pro-Modus, Preset-Verwaltung, Phase 5 (Sound-Designer-KI, generative Audio-KI, Desktop/VST3).
+- **Sound Designer:** Die lokale Text-Erkennung kennt feste Archetypen/Modifikatoren (deutsch/englisch); freie Beschreibungen jenseits davon ergeben einen neutralen Patch. Claude liefert Parameter, deren Klangqualität ich nicht beurteilen konnte. Portamento merkt sich die letzte Note je Spur (nicht je Stimme, der Synth ist monophon pro Note-Event; Akkorde gleiten nicht korrekt). Die Hüllkurve gibt Noten mindestens Attack+Decay Länge. Sound-Patches liegen in der Projektdatei (nicht in der Sample-Bibliothek); eine Preset-Bibliothek für Patches fehlt.
+- **Neuronales Audio:** nicht vorhanden. Die Schnittstelle ist vorbereitet, aber ohne Modell inaktiv; ein echtes Modell (Server oder lokal) wäre ein eigenes Projekt (Latenz, Rechte, Lizenz der Trainingsdaten).
+- **Desktop/VST3:** nur bewertet, nicht umgesetzt. PWA-Installation getestet nur in Chromium.
+- Noch nicht umgesetzt: Beginner-/Pro-Modus, Preset-Verwaltung.
 - Klangqualität (auch Mixer-Effekte, Hall, Chorus, Time Stretch) wurde messtechnisch (Pegel, Clipping, NaN, Reproduzierbarkeit), aber nicht per Gehör beurteilt.
