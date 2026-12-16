@@ -11,5 +11,6 @@
   - [x] PWA-Installation + Offline-Start (getestet)
   - [x] Desktop-App (Electron-Hülle in `desktop/`, nur Linux getestet; ohne Installer/Signierung/Auto-Update), siehe DESKTOP_VST3.md
   - [x] Linux-Installer (AppImage, deb) per electron-builder, Pakete per Smoke-Test geprüft
-  - [ ] Windows-/macOS-Installer (konfiguriert, nicht gebaut), Code-Signierung, Auto-Update
+  - [x] Windows-Installer in GitHub Actions (NSIS + portable, unsigniert, Paket-Smoke-Test)
+  - [ ] macOS-Installer (konfiguriert, nicht gebaut), Code-Signierung, Auto-Update, Release-Veröffentlichung
   - [ ] VST3: **nur Machbarkeitsprüfung**, siehe DESKTOP_VST3.md

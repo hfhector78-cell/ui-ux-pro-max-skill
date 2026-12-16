@@ -29,3 +29,6 @@ Nicht automatisiert: Hörqualität, MIDI-Hardware, andere Browser.
 
 ## Desktop-Pakete
 - `cd desktop && npm run dist`, dann z. B. `NB_EXEC=release/linux-unpacked/neural-beats xvfb-run -a node smoke.mjs` (für AppImage: `--appimage-extract` und `squashfs-root/neural-beats`; für deb: `dpkg -x` und `opt/Neural Beats AI Studio/neural-beats`). Geprüft: entpacktes Verzeichnis, AppImage (entpackt), deb (entpackt). **Nicht geprüft:** Installation per `dpkg -i`/apt, AppImage mit FUSE, Windows, macOS, Signierung, Auto-Update.
+
+## Windows (CI)
+- Der Workflow `neural-beats-desktop.yml` lief auf GitHub Actions komplett grün (Checks, Windows-Build, Smoke-Test gegen `win-unpacked/neural-beats.exe`, Artefakt ≈ 193 MB). **Nicht geprüft:** manuelle Installation des NSIS-Installers auf einem echten Windows-Rechner, Verhalten von `safeStorage`/DPAPI im Schlüssel-Dialog, SmartScreen, Signierung.

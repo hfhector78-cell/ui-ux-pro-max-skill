@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 – CI für den Windows-Installer
+- `.github/workflows/neural-beats-desktop.yml`: Job `checks` (Typecheck, 151 Unit-Tests, Build; Ubuntu) und Job `windows` (`windows-latest`: `npm run dist:win` → NSIS + portable, Smoke-Test des gepackten `win-unpacked/neural-beats.exe`, Artefakt `neural-beats-windows-unsigned`). Trigger: Push/PR auf `neural-beats-ai-studio/**` und manuell.
+- `desktop/smoke.mjs` nutzt das lokal installierte Playwright (`desktop/package.json`, ohne Browser-Download), sonst das der Sandbox.
+
 ## 0.7.1 – Desktop-Installer (Linux)
 - `desktop/`: electron-builder (Konfiguration in `desktop/package.json`): Ziele AppImage + deb (gebaut), nsis/portable und dmg (konfiguriert, nicht gebaut). `stage.cjs` kopiert `dist/` und `server/` ins Paket; `main.cjs` findet sie über `app.isPackaged`. Icon `desktop/build/icon.png` (aus `public/icon.svg`).
 - `desktop/smoke.mjs` testet mit `NB_EXEC=<Programmdatei>` das gepackte Programm (entpacktes Verzeichnis, AppImage, deb): alle drei bestanden.

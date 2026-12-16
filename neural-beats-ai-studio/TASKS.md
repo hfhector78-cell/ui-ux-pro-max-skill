@@ -5,7 +5,7 @@ Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
 - Echtes neuronales Audio-Modell hinter `AudioGenerator` (Server/lokal), polyphoner Synth mit Glide je Stimme, Aufnahme der Sound-Designer-Tastatur
-- Desktop: Windows-/macOS-Installer bauen und testen (CI mit Windows-/macOS-Runnern), Code-Signierung, Auto-Update (`publish`-Konfiguration, Update-Server), Tests auf Windows/macOS; Datei-Dialoge für Projekt öffnen/speichern statt Browser-Download
+- Desktop: macOS-Installer (CI mit macOS-Runner), Windows-/macOS-Code-Signierung (Zertifikate als Repo-Secrets), Installation per Hand auf echtem Windows prüfen, Release-Veröffentlichung, Auto-Update (`publish`-Konfiguration, Update-Server), Tests auf Windows/macOS; Datei-Dialoge für Projekt öffnen/speichern statt Browser-Download
 - Ggf. VST3/CLAP – Plan in DESKTOP_VST3.md
 - Service-Worker-Update-Hinweis in der UI
 - Arrangement: Audio-Clips auf der Timeline, Übergangs-Effekte (Riser/Crash), Abschnitts-Voice-Overrides, Drag-and-drop der Abschnitte
