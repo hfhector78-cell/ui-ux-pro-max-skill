@@ -4,14 +4,14 @@
 Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
-- Echtes neuronales Audio-Modell hinter `AudioGenerator` (Server/lokal), Patch-Preset-Bibliothek, polyphoner Synth mit Glide je Stimme, Aufnahme der Sound-Designer-Tastatur
+- Echtes neuronales Audio-Modell hinter `AudioGenerator` (Server/lokal), polyphoner Synth mit Glide je Stimme, Aufnahme der Sound-Designer-Tastatur
 - Desktop: Installer (electron-builder), Code-Signierung, Auto-Update, Tests auf Windows/macOS; Datei-Dialoge für Projekt öffnen/speichern statt Browser-Download
 - Ggf. VST3/CLAP – Plan in DESKTOP_VST3.md
 - Service-Worker-Update-Hinweis in der UI
 - Arrangement: Audio-Clips auf der Timeline, Übergangs-Effekte (Riser/Crash), Abschnitts-Voice-Overrides, Drag-and-drop der Abschnitte
 - Automation: weitere Parameter (Sends, EQ, Pan, Tempo), Aufnahme von Reglerbewegungen
 - Mastering: True-Peak-Limiter/Mastering-EQ im Master-Bus, damit Lautheitsziele erreichbar werden
-- Preset-Verwaltung (Spur-/Mixer-/Projektvorlagen), Beginner-/Pro-Modus
+- Presets: Ordner/Favoriten, Reverb-/Delay-Send-Presets, Spur-Vorlagen mit Pattern; Werks-Presets nach Gehör prüfen
 - Smoke-Test beschleunigen (Offline-Render ist in der Sandbox ~Echtzeit)
 - MIDI mit echter Hardware verifizieren; MIDI-Learn/CC-Mapping; Step-Eingabe über MIDI
 - Echte LUFS-Messung (BS.1770) statt RMS-Näherung; True-Peak-Limiter (Look-ahead, evtl. AudioWorklet)
@@ -22,7 +22,7 @@ Siehe CHANGELOG.md.
 - Beat DNA rückwirkend auf bestehende Spuren anwenden (Transformationen statt Neugenerierung)
 - Lock für einzelne Patterns/Steps (aktuell nur ganze Spuren); Effekt-Locks folgen mit dem Mixer (Phase 3)
 - Metronom, Echtzeitaufnahme, Pattern Copy/Paste, Drag-and-drop im Raster
-- Beginner-/Professional-Modus, Vollbild, anpassbare Arbeitsbereiche
+- Vollbild-Taste, anpassbare Arbeitsbereiche, geführtes Einsteiger-Tutorial (Beginner-Modus reduziert bisher nur die Oberfläche)
 - Mono-Limit von Bass/Melodie aufheben (Polyphonie)
 
 ## Bekannte Einschränkungen / Fehler

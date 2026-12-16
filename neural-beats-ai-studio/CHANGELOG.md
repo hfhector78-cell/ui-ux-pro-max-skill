@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 – Beginner-/Pro-Modus und Preset-Verwaltung
+- `core/uiMode.ts`: Modus (nur UI), sichtbare Ansichten, Rückfall auf den Sequencer, Hilfetexte. Modus-Schalter in der Topbar, gespeichert in `localStorage`.
+- `core/presets.ts`: Preset-Modell (Patch/Mixer/DNA+Fusion/Projekt), `cleanPreset` (Validierung/Klemmung), `capturePreset`, `applyPreset` (Locks, ein Undo-Schritt), JSON-Export/-Import (Größen-/Anzahl-Limits), Suche, 18 Werks-Presets.
+- IndexedDB v3 mit Store `presets` (bestehende Daten bleiben); UI `PresetPanel` + `usePresets`.
+- Tests: `tests/phase6.test.ts` (11 Fälle), `scripts/ui-smoke.mjs` (`npm run test:ui`, Chromium). `audio-smoke.mjs` setzt den Pro-Modus vor, weil der Standard jetzt Beginner ist.
+
 ## 0.6.0 – Electron-Desktop
 - `desktop/`: Electron-Hülle (`main.cjs`, `preload.cjs`, `lib.cjs`, Schlüssel-Dialog). Schema `nb://app` serviert `dist/` (Traversal-Schutz, CSP, nosniff), `/api/*` geht an das im Hauptprozess gestartete Backend (`server/index.mjs`, Loopback, zufälliger Port).
 - API-Schlüssel: Umgebungsvariable oder per `safeStorage` verschlüsselt (ohne OS-Verschlüsselung wird nichts gespeichert); IPC nur aus dem Dialogfenster.

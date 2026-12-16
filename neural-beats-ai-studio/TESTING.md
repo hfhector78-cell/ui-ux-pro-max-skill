@@ -22,3 +22,7 @@ Nicht automatisiert: Hörqualität, MIDI-Hardware, andere Browser.
 ## Desktop (Electron)
 - Unit: `tests/desktop.test.ts` (läuft mit `npm test`).
 - Smoke: `npm run build && cd desktop && npm install && npm run smoke` (benötigt `xvfb-run`; startet Electron dreimal: ohne Schlüssel, Neustart/Autosave, mit Schlüssel + Fake-Upstream). Geprüft: Laden über `nb://app`, Backend-Health, CSP-Header, Traversal, kein Node im Renderer, IPC-Sperre, `window.open`/Fremdnavigation blockiert, Mikrofon verweigert, Autosave über Neustart, KI-Kette, Schlüssel nicht im DOM. **Nicht getestet:** Windows/macOS, Schlüssel-Dialog per Klick, `safeStorage` real, Installer.
+
+## UI-Modus & Presets
+- Unit: `tests/phase6.test.ts`. Browser: `npm run test:ui` (Vite-Dev-Server, kein Backend nötig): Modus-Wechsel/Persistenz, Preset-Liste/Filter/Suche, Anwenden (Autosave geprüft), Undo, Speichern/Reload, Umbenennen, Export, Import mit Müll und Extremwerten.
+- Nicht geprüft: Klang der Werks-Presets (nur Werte/Validierung), Bedienung per Tastatur/Screenreader, andere Browser als Chromium.

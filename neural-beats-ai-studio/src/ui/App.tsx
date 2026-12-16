@@ -29,6 +29,10 @@ import { ArrangementView } from './ArrangementView';
 import { ExportStudio } from './ExportStudio';
 import { MixAssistant } from './MixAssistant';
 import { SoundDesigner } from './SoundDesigner';
+import { PresetPanel } from './PresetPanel';
+import { usePresets } from './usePresets';
+import { applyPreset, type Preset } from '../core/presets';
+import { VIEW_TIPS, normalizeView, parseMode, showAdvancedControls, visibleViews, type UiMode, type ViewId } from '../core/uiMode';
 import { SampleStudio } from './SampleStudio';
 import { useMidi } from './useMidi';
 import { useSampleLibrary } from './useSampleLibrary';
@@ -58,9 +62,11 @@ export function App() {
   const [activeTrack, setActiveTrack] = useState('kick');
   const [status, setStatus] = useState('');
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<'edit' | 'producer' | 'generator'>('edit');
+  const [tab, setTab] = useState<'edit' | 'producer' | 'generator' | 'presets'>('edit');
+  const [mode, setModeState] = useState<UiMode>(() => { try { return parseMode(localStorage.getItem('nb-mode')); } catch { return 'beginner'; } });
+  const presets = usePresets();
   const [aiAvailable, setAiAvailable] = useState(false);
-  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer' | 'arrange' | 'mixai' | 'export' | 'sound'>('seq');
+  const [view, setView] = useState<ViewId>('seq');
   const [songPlaying, setSongPlaying] = useState(false);
   const [songLoop, setSongLoop] = useState(true);
   const [padFlash, setPadFlash] = useState<Record<number, number>>({});
@@ -251,6 +257,17 @@ export function App() {
     setStatus(log[log.length - 1] ?? 'Keine Änderung');
     return log;
   };
+  const setMode = (m: UiMode) => {
+    setModeState(m);
+    try { localStorage.setItem('nb-mode', m); } catch { /* privater Modus */ }
+    setView((v) => normalizeView(m, v));
+    setStatus(m === 'beginner' ? 'Beginner-Modus: reduzierte Ansichten (Projektdaten unverändert)' : 'Professional-Modus: alle Ansichten');
+  };
+  const applyPresetTo = (pr: Preset) => {
+    const r = applyPreset(projectRef.current, pr, activeTrack);
+    if (r.project !== projectRef.current) set(r.project);
+    setStatus(r.log);
+  };
   const generate = (genre: string, seed: number) => runActions([{ type: 'generate', genre, seed }], 'local');
   const setDna = (k: DnaKey, v: number) => set((p) => ({ ...p, dna: { ...p.dna, [k]: v } }), `dna:${k}`);
   const setFusion = (g: string, w: number) => set((p) => {
@@ -333,6 +350,10 @@ export function App() {
         </label>
         <Meter transport={transport} />
         <div className="spacer" />
+        <div className="modeswitch" role="group" aria-label="Modus">
+          <button className={mode === 'beginner' ? 'on' : ''} aria-pressed={mode === 'beginner'} onClick={() => setMode('beginner')} title="Reduzierte Ansichten, kurze Hilfetexte">Beginner</button>
+          <button className={mode === 'pro' ? 'on' : ''} aria-pressed={mode === 'pro'} onClick={() => setMode('pro')} title="Alle Ansichten und Regler">Professional</button>
+        </div>
         <button onClick={h.undo} disabled={!h.canUndo} title="Rückgängig (Strg+Z)">↶</button>
         <button onClick={h.redo} disabled={!h.canRedo} title="Wiederholen (Strg+Y)">↷</button>
       </header>
@@ -344,15 +365,19 @@ export function App() {
             {genres.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
           </select>
         </label>
-        <label className="field">Seed
-          <input type="number" min={0} value={project.seed} onChange={(e) => generate(project.genre, Math.max(0, Math.floor(+e.target.value) || 0))} />
-        </label>
+        {showAdvancedControls(mode) && (
+          <label className="field">Seed
+            <input type="number" min={0} value={project.seed} onChange={(e) => generate(project.genre, Math.max(0, Math.floor(+e.target.value) || 0))} />
+          </label>
+        )}
         <button className="accent" onClick={() => runActions([{ type: 'generate', seed: newSeed() }], 'local')}>🎲 Neuer Beat</button>
-        <label className="field">Länge
-          <select value={length} onChange={(e) => setLength(+e.target.value)}>
-            {STEP_COUNTS.map((n) => <option key={n} value={n}>{n} Steps</option>)}
-          </select>
-        </label>
+        {showAdvancedControls(mode) && (
+          <label className="field">Länge
+            <select value={length} onChange={(e) => setLength(+e.target.value)}>
+              {STEP_COUNTS.map((n) => <option key={n} value={n}>{n} Steps</option>)}
+            </select>
+          </label>
+        )}
         <span className="chip" title="Herkunft der Musikdaten">
           {project.engine === 'local' ? 'Engine: Lokal (regelbasiert, ohne KI-Modell)' : project.engine === 'ai' ? 'Engine: Claude (externe KI) · Klang: lokale Synthese' : 'Manuell bearbeitet'}
         </span>
@@ -367,10 +392,11 @@ export function App() {
       <main className="main">
         <div className="leftcol">
           <nav className="views" role="tablist" aria-label="Ansicht">
-            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer'], ['arrange', 'Arrangement'], ['sound', 'Sound Designer'], ['mixai', 'KI Mix'], ['export', 'Export']] as const).map(([id, label]) => (
+            {visibleViews(mode).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
             ))}
           </nav>
+          {mode === 'beginner' && VIEW_TIPS[view] && <p className="tip" role="note">{VIEW_TIPS[view]}</p>}
           {view === 'seq' && (
             <Sequencer
               project={project} playStep={seqStep} selected={selected} activeTrack={track.id}
@@ -410,7 +436,7 @@ export function App() {
         </div>
         <div className="rightcol">
           <div className="tabs" role="tablist">
-            {([['edit', 'Editor'], ['producer', 'KI Producer'], ['generator', 'DNA & Fusion']] as const).map(([id, label]) => (
+            {([['edit', 'Editor'], ['producer', 'KI Producer'], ['generator', 'DNA & Fusion'], ['presets', 'Presets']] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
             ))}
           </div>
@@ -424,6 +450,7 @@ export function App() {
         />
           )}
           {tab === 'producer' && <ProducerPanel project={project} aiAvailable={aiAvailable} onActions={runActions} />}
+          {tab === 'presets' && <PresetPanel project={project} track={track} lib={presets} transport={transport} onApply={applyPresetTo} download={download} setStatus={setStatus} />}
           {tab === 'generator' && <GeneratorPanel project={project} onDna={setDna} onFusion={setFusion} onApply={applyGen} onLoadVariant={(v) => { set(v); setSelected(null); }} />}
         </div>
       </main>

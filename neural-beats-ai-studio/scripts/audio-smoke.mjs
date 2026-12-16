@@ -34,6 +34,8 @@ const fail = (m) => { failed = true; console.error('FAIL', m); };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 try {
   const page = await browser.newPage();
+  // Der Smoke-Test steuert alle Ansichten → Professional-Modus vorbelegen (Standard ist Beginner); Modus-Test: scripts/ui-smoke.mjs
+  await page.addInitScript(() => { if (!localStorage.getItem('nb-mode')) localStorage.setItem('nb-mode', 'pro'); });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

@@ -47,6 +47,7 @@ try {
   ok(bridge.node === 'undefined' && bridge.proc === 'undefined', 'Kein Node im Renderer');
   const st = await p.evaluate(() => window.nbDesktop.keyStatus());
   ok(st.error === 'forbidden', 'Schlüssel-IPC ist für das Hauptfenster gesperrt');
+  await p.click('.modeswitch button:has-text("Professional")'); // Standard ist Beginner (Seed ausgeblendet)
   const seedInput = 'label.field:has-text("Seed") input';
   await p.fill(seedInput, '4242');
   await p.waitForTimeout(500);

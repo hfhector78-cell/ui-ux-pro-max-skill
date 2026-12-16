@@ -22,7 +22,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const num = (v: unknown, fb: number, lo: number, hi: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : fb;
 
-function cleanMixer(raw: unknown): Mixer {
+export function cleanMixer(raw: unknown): Mixer {
   const d = defaultMixer();
   if (!isObj(raw)) return d;
   const eq = isObj(raw.eq) ? raw.eq : {};
