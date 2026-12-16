@@ -1,3 +1,4 @@
+import { applyProducerMix } from './producerMix';
 import { DRUM_NAMES, applyDna, blendProfiles, type DrumName, type ResolvedProfile } from './profile';
 import { hashString, mulberry32, pick, rangeInt, type Rng } from './rng';
 import { SCALES, degreeToMidi, type ScaleName } from './theory';
@@ -19,6 +20,8 @@ export interface GenerateOptions {
   /** 16 | 32 | 64 | 128 */
   steps?: number;
   bpm?: number;
+  /** false = neutrale Mixer-Regler (kein produzierter Grundmix) */
+  mix?: boolean;
 }
 
 const BAR = 16;
@@ -196,6 +199,7 @@ export function generateProject(opts: GenerateOptions): Project {
       melodySteps(profile, key.root, key.scale, prog, seed, total), { volume: 0.55, pan: -0.1 }),
   ];
   postProcess(tracks, dna, seed);
+  if (opts.mix !== false) applyProducerMix(tracks, dna);
 
   const ids = Object.keys(fusion).filter((g) => fusion[g] > 0);
   return {

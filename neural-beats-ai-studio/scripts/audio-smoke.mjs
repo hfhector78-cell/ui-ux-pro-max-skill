@@ -155,7 +155,7 @@ try {
     const { generateProject } = await import('/src/core/generator.ts');
     const { renderProject } = await import('/src/audio/offline.ts');
     const rms = (buf, a, b, ch = 0) => { const d = buf.getChannelData(ch); const i0 = Math.floor(a * buf.sampleRate), i1 = Math.floor(b * buf.sampleRate); let s = 0; for (let i = i0; i < i1; i++) s += d[i] * d[i]; return Math.sqrt(s / (i1 - i0)); };
-    const mk = (ids, tweak) => { const p = generateProject({ genre: 'trap', seed: 808, steps: 16 }); p.tracks.forEach((t) => { t.pan = 0; t.mute = !ids.includes(t.id); }); tweak?.(p); return p; };
+    const mk = (ids, tweak) => { const p = generateProject({ genre: 'trap', seed: 808, steps: 16, mix: false }); p.tracks.forEach((t) => { t.pan = 0; t.mute = !ids.includes(t.id); }); tweak?.(p); return p; };
     const r = {};
     const bassOnly = (sc) => mk(['bass'], (p) => { p.tracks.find((t) => t.id === 'bass').mixer.sidechain = sc; p.tracks.find((t) => t.id === 'kick').mute = true; });
     const a = await renderProject(bassOnly(0), 1), b = await renderProject(bassOnly(1), 1);
@@ -270,7 +270,7 @@ try {
     const rms = (ch, a, b) => { let s = 0, n = 0; for (const c of ch) for (let i = a; i < b; i++) { s += c[i] * c[i]; n++; } return Math.sqrt(s / Math.max(1, n)); };
     const chans = (b) => Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c));
     const out = {};
-    const base = generateProject({ genre: 'trap', seed: 21, steps: 16 });
+    const base = generateProject({ genre: 'trap', seed: 21, steps: 16, mix: false });
     const full = buildArrangement(base, 'edm', 21);
     const cut = (s, bars, name) => ({ ...s, name, bars, patterns: Object.fromEntries(Object.entries(s.patterns).map(([k, v]) => [k, v.slice(0, bars * 16)])) });
     // kurzer Song (Render-Zeit!): 2 Takte Breakdown, 2 Takte Drop, 1 Takt Outro

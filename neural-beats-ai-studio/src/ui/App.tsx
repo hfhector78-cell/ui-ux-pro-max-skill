@@ -30,6 +30,8 @@ import { ExportStudio } from './ExportStudio';
 import { MixAssistant } from './MixAssistant';
 import { SoundDesigner } from './SoundDesigner';
 import { PresetPanel } from './PresetPanel';
+import { BeatFinder } from './BeatFinder';
+import { capturePreset } from '../core/presets';
 import { usePresets } from './usePresets';
 import { applyPreset, type Preset } from '../core/presets';
 import { VIEW_TIPS, normalizeView, parseMode, showAdvancedControls, visibleViews, type UiMode, type ViewId } from '../core/uiMode';
@@ -283,6 +285,26 @@ export function App() {
     setStatus(`Spur „${id}“ neu erzeugt (Seed ${r.project.seed})`);
   };
   const newSeed = () => Math.floor(Math.random() * 1_000_000);
+  // Beat-Finder: Verlauf der Seeds zum Zurückblättern
+  const past = useRef<{ fusion: Record<string, number>; seed: number }[]>([]);
+  const [canPrev, setCanPrev] = useState(false);
+  const rememberCurrent = () => { const p = projectRef.current; past.current = [...past.current.slice(-49), { fusion: p.fusion, seed: p.seed }]; setCanPrev(true); };
+  const startIfStopped = () => { if (!transport.playing) { transport.start(); setPlaying(true); } };
+  const finderGenre = (genre: string) => { rememberCurrent(); runActions([{ type: 'generate', genre, seed: newSeed() }], 'local'); startIfStopped(); };
+  const finderNext = () => { rememberCurrent(); runActions([{ type: 'generate', seed: newSeed() }], 'local'); startIfStopped(); };
+  const finderPrev = () => {
+    const last = past.current.pop();
+    setCanPrev(past.current.length > 0);
+    if (last) runActions([{ type: 'generate', fusion: last.fusion, seed: last.seed }], 'local');
+  };
+  const finderKeep = async () => {
+    const p = projectRef.current;
+    const r = capturePreset('project', p.name, p, activeTrack);
+    if (typeof r === 'string') { setStatus(r); return; }
+    const err = await presets.add(r);
+    setStatus(err ?? `⭐ „${r.name}“ gespeichert (Tab Presets → Anwenden lädt den Beat wieder)`);
+  };
+  const finderCommit = () => runActions([{ type: 'generate', seed: projectRef.current.seed, fusion: projectRef.current.fusion, dna: projectRef.current.dna }], 'local');
 
   const toggleStep = (trackId: string, index: number) => {
     patchTrack(trackId, (t) => ({ ...t, steps: t.steps.map((s, i) => (i === index ? { ...s, on: !s.on } : s)) }));
@@ -391,6 +413,8 @@ export function App() {
 
       <main className="main">
         <div className="leftcol">
+          <BeatFinder project={project} playing={playing} canPrev={canPrev} keptCount={presets.user.filter((x) => x.kind === 'project').length} lockedCount={project.tracks.filter((t) => t.locked).length}
+            onGenre={finderGenre} onNext={finderNext} onPrev={finderPrev} onKeep={() => void finderKeep()} onMacro={setDna} onMacroCommit={finderCommit} />
           <nav className="views" role="tablist" aria-label="Ansicht">
             {visibleViews(mode).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 – Beat-Finder und produzierter Grundmix
+- `core/producerMix.ts`: rollenabhängiger Grundmix für jeden erzeugten Beat (Option `mix:false` für neutrale Regler); Beat DNA verschiebt Sättigung, Hall und Höhen.
+- `ui/BeatFinder.tsx`: Genre-Kacheln, Nächster/Vorheriger Beat mit Auto-Play, ⭐ Behalten (Projekt-Preset), sechs Makro-Regler mit Neuerzeugung beim Loslassen.
+- Tests: `tests/phase7.test.ts` (5 Fälle), Beat-Finder-Abschnitt in `scripts/ui-smoke.mjs`; bestehende Tests, die einen neutralen Mixer voraussetzten, nutzen `mix:false`.
+
 ## 0.7.2 – CI für den Windows-Installer
 - `.github/workflows/neural-beats-desktop.yml`: Job `checks` (Typecheck, 151 Unit-Tests, Build; Ubuntu) und Job `windows` (`windows-latest`: `npm run dist:win` → NSIS + portable, Smoke-Test des gepackten `win-unpacked/neural-beats.exe`, Artefakt `neural-beats-windows-unsigned`). Trigger: Push/PR auf `neural-beats-ai-studio/**` und manuell.
 - `desktop/smoke.mjs` nutzt das lokal installierte Playwright (`desktop/package.json`, ohne Browser-Download), sonst das der Sandbox.

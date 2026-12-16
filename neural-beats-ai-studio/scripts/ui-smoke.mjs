@@ -56,25 +56,25 @@ try {
   await page.click('[role=tab]:has-text("Presets")');
   const names = () => page.$$eval('.presetlist li .pname', (els) => els.map((e) => e.firstChild.textContent));
   const all = await names();
-  ok(all.length === 18 && all.includes('Punchy Drums') && all.includes('Dunkler Trap'), `Werks-Presets gelistet (${all.length})`);
+  ok(all.length === 18 && all.includes('Lo-Fi Wärme') && all.includes('Dunkler Trap'), `Werks-Presets gelistet (${all.length})`);
   await page.selectOption('select[aria-label="Preset-Art filtern"]', 'dna');
   ok((await names()).every((n) => ['Dunkler Trap', 'Chill & Emotional', 'Club-Banger', 'Minimal & Hypnotisch', 'Experimentell'].includes(n)), 'Filter nach Art');
   await page.selectOption('select[aria-label="Preset-Art filtern"]', '');
-  await page.fill('input[aria-label="Presets suchen"]', 'punchy');
-  ok((await names()).join() === 'Punchy Drums', 'Suche');
+  await page.fill('input[aria-label="Presets suchen"]', 'lo-fi');
+  ok((await names()).join() === 'Lo-Fi Wärme', 'Suche');
   await page.waitForTimeout(2500);
   const before = await autosave(page);
-  await page.click('.presetlist li:has-text("Punchy Drums") button:has-text("Anwenden")');
+  await page.click('.presetlist li:has-text("Lo-Fi Wärme") button:has-text("Anwenden")');
   await page.waitForTimeout(2500);
   const after = await autosave(page);
   const tid = 'kick';
   const cb = before.tracks.find((t) => t.id === tid).mixer, ca = after.tracks.find((t) => t.id === tid).mixer;
-  ok(cb.comp.on === false && ca.comp.on === true && ca.limiter === true, 'Werks-Mixer-Preset ändert die aktive Spur (Autosave geprüft)');
+  ok(cb.filter.type === 'off' && ca.filter.type === 'lp' && ca.dist === 0.2, 'Werks-Mixer-Preset ändert die aktive Spur (Autosave geprüft)');
   ok(JSON.stringify(before.tracks.find((t) => t.id === 'hatC').mixer) === JSON.stringify(after.tracks.find((t) => t.id === 'hatC').mixer), 'andere Spuren unverändert');
   // Undo macht es rückgängig
   await page.click('button[title^="Rückgängig"]');
   await page.waitForTimeout(2500);
-  ok((await autosave(page)).tracks.find((t) => t.id === tid).mixer.comp.on === false, 'Undo nimmt das Preset zurück');
+  ok((await autosave(page)).tracks.find((t) => t.id === tid).mixer.filter.type === 'off', 'Undo nimmt das Preset zurück');
   // Eigenes Preset speichern
   await page.fill('input[aria-label="Presets suchen"]', '');
   await page.selectOption('select[aria-label="Preset-Art speichern"]', 'dna');
@@ -91,7 +91,7 @@ try {
   await page.press('input[aria-label="Neuer Name"]', 'Enter');
   await page.waitForSelector('.presetlist li:has-text("Umbenannt")');
   ok(!(await names()).includes('Mein DNA'), 'Umbenennen');
-  ok(await page.locator('.presetlist li:has-text("Punchy Drums") button[aria-label$="löschen"]').count() === 0, 'Werks-Presets nicht löschbar');
+  ok(await page.locator('.presetlist li:has-text("Lo-Fi Wärme") button[aria-label$="löschen"]').count() === 0, 'Werks-Presets nicht löschbar');
   // Export
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Eigene exportieren")')]);
   const file = '/tmp/nb-presets-smoke.json';
@@ -112,6 +112,42 @@ try {
   await page.waitForTimeout(2500);
   const ex = (await autosave(page)).tracks.find((t) => t.id === 'kick').mixer;
   ok(ex.gain === 24 && ex.dist === 1, `Extreme Importwerte werden beim Anwenden geklemmt (gain ${ex.gain}, dist ${ex.dist})`);
+  // ---- Beat-Finder
+  await page.reload();
+  await page.waitForSelector('.finder');
+  const seedOf = () => page.inputValue('label.field:has-text("Seed") input');
+  const genreOn = () => page.$eval('.finder .genres button.on', (b) => b.textContent);
+  const s0 = await seedOf();
+  await page.click('.finder .genres button:has-text("Techno")');
+  await page.waitForTimeout(400);
+  ok((await genreOn()) === 'Techno' && (await seedOf()) !== s0, 'Beat-Finder: Genre-Kachel erzeugt neuen Beat im Genre');
+  ok(await page.locator('.finder-nav .big:has-text("Nächster Beat")').count() === 1, 'Beat-Finder: Wiedergabe startet automatisch');
+  const sT = await seedOf();
+  await page.click('.finder-nav .big');
+  await page.waitForTimeout(300);
+  const sN = await seedOf();
+  ok(sN !== sT, 'Beat-Finder: Nächster Beat → neuer Seed');
+  await page.click('button[aria-label="Vorheriger Beat"]');
+  await page.waitForTimeout(300);
+  ok((await seedOf()) === sT, 'Beat-Finder: ◀ kehrt zum vorherigen Beat zurück');
+  const macro = page.locator('input[aria-label="Härte (Beat DNA)"]');
+  const box = await macro.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.95, box.y + box.height / 2);
+  await page.mouse.down(); await page.mouse.up();
+  await page.waitForTimeout(600);
+  const dnaNow = await page.inputValue('input[aria-label="Härte (Beat DNA)"]');
+  ok(Number(dnaNow) >= 80, `Beat-Finder: Makro-Regler setzt DNA (Härte ${dnaNow})`);
+  ok((await seedOf()) === sT, 'Beat-Finder: Makro-Anpassung behält den Seed');
+  await page.click('button:has-text("Behalten")');
+  await page.waitForTimeout(500);
+  await page.click('[role=tab]:has-text("Presets")');
+  await page.selectOption('select[aria-label="Preset-Art filtern"]', 'project');
+  const kept = await page.$$eval('.presetlist li .pname', (els) => els.map((e) => e.firstChild.textContent));
+  ok(kept.some((n) => /Techno #/.test(n)), `Beat-Finder: ⭐ Behalten legt den Beat als Projekt-Preset ab (${kept.join(', ')})`);
+  await page.click('.presetlist li:has-text("Techno #") button:has-text("Anwenden")');
+  await page.waitForTimeout(400);
+  ok((await genreOn()) === 'Techno' && (await seedOf()) === sT, 'Gemerkter Beat lässt sich über das Preset wieder laden');
+
   // Ohne Backend liefert der Vite-Proxy für /api/health 500 – erwartet, alles andere nicht.
   ok(bad500.every((u) => u === '/api/health'), `Nur /api/health ohne Backend schlägt fehl (${[...new Set(bad500)].join(', ')})`);
   ok(errors.length === 0, `Keine Konsolenfehler (${errors.slice(0, 2).join(' | ')})`);

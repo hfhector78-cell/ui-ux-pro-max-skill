@@ -153,7 +153,8 @@ describe('Projektmodell Phase 3', () => {
     const p = generateProject({ genre: 'trap', seed: 1 });
     expect(p.pads).toHaveLength(16);
     expect(p.pads[0].trackId).toBe('kick');
-    expect(p.tracks.every((t) => t.mixer.eq.low === 0)).toBe(true);
+    expect(generateProject({ genre: 'trap', seed: 1, mix: false }).tracks.every((t) => t.mixer.eq.low === 0 && !t.mixer.comp.on)).toBe(true);
+    expect(p.tracks.find((t) => t.id === 'kick')!.mixer.comp.on).toBe(true); // produzierter Grundmix
   });
   it('Altprojekte (ohne Phase-3-Felder) werden mit Defaults geladen', () => {
     const p = JSON.parse(JSON.stringify(generateProject({ genre: 'trap', seed: 1 })));

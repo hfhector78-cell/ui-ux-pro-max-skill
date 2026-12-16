@@ -13,7 +13,7 @@ import { validateProject } from '../src/core/validate';
 import { crc32, zipStore } from '../src/core/zip';
 import type { AutomationLane, Project } from '../src/core/types';
 
-const proj = (genre = 'trap', seed = 5): Project => generateProject({ genre, seed, steps: 16 });
+const proj = (genre = 'trap', seed = 5): Project => generateProject({ genre, seed, steps: 16, mix: false }); // neutrale Regler: die Analyse-Regeln werden von einem Nullzustand aus geprüft
 const withSong = (p: Project, tpl = 'standard'): Project => ({ ...p, arrangement: buildArrangement(p, tpl, p.seed) });
 const sine = (f: number, amp: number, sr: number, sec: number) => Float32Array.from({ length: Math.round(sr * sec) }, (_, i) => amp * Math.sin((2 * Math.PI * f * i) / sr));
 
