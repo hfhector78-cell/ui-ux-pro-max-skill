@@ -9,5 +9,6 @@
   - [x] Plugin-Architektur (Genres, Sound-Archetypen, Audio-Anbieter) und Schnittstelle für generative Audio-KI
   - [ ] Echte neuronale Audio-KI: **nicht umgesetzt** (nur Schnittstelle)
   - [x] PWA-Installation + Offline-Start (getestet)
-  - [ ] Desktop-App (Electron/Tauri): **nur bewertet**, siehe DESKTOP_VST3.md
+  - [x] Desktop-App (Electron-Hülle in `desktop/`, nur Linux getestet; ohne Installer/Signierung/Auto-Update), siehe DESKTOP_VST3.md
+  - [ ] Installer/Signierung/Auto-Update (electron-builder), Windows/macOS-Tests
   - [ ] VST3: **nur Machbarkeitsprüfung**, siehe DESKTOP_VST3.md

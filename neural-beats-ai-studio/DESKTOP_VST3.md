@@ -1,3 +1,5 @@
+> **Update 0.6.0:** Die Electron-Hülle ist gebaut (`desktop/`, siehe README). Installer, Signierung und Auto-Update fehlen weiterhin; VST3 bleibt nur bewertet.
+
 # Desktop-Version und VST3 – Bewertung (Phase 5)
 
 Stand: **Bewertung und Vorbereitung, keine fertige Desktop-App und kein Plugin.** Was gebaut und getestet ist, steht unter „Umgesetzt“; alles andere ist Planung.

@@ -1,0 +1,14 @@
+{
+  "name": "neural-beats-desktop",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Electron-Hülle für NEURAL BEATS AI STUDIO",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "npm --prefix .. run build && electron .",
+    "smoke": "xvfb-run -a node smoke.mjs"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0"
+  }
+}

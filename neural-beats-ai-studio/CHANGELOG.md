@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 – Electron-Desktop
+- `desktop/`: Electron-Hülle (`main.cjs`, `preload.cjs`, `lib.cjs`, Schlüssel-Dialog). Schema `nb://app` serviert `dist/` (Traversal-Schutz, CSP, nosniff), `/api/*` geht an das im Hauptprozess gestartete Backend (`server/index.mjs`, Loopback, zufälliger Port).
+- API-Schlüssel: Umgebungsvariable oder per `safeStorage` verschlüsselt (ohne OS-Verschlüsselung wird nichts gespeichert); IPC nur aus dem Dialogfenster.
+- Härtung: Sandbox, `contextIsolation`, kein Node im Renderer, keine Fremdnavigation/`window.open` (https → Systembrowser), nur MIDI-Berechtigung, Single-Instance.
+- Tests: `tests/desktop.test.ts` (11 Fälle: Traversal, MIME, CSP, URL-Klassifizierung, KeyStore) und `desktop/smoke.mjs` (Playwright `_electron` unter xvfb).
+- Fix (vom Unit-Test gefunden): `classifyUrl` verglich `origin`, das bei eigenen Schemata `"null"` ist → Navigation innerhalb der App wäre blockiert worden.
+
 ## 0.5.0 – Phase 5: Next Generation
 - Sound Designer: `core/synthPatch.ts` (Patch-Modell, `cleanPatch`, Text → Patch mit Regelliste, 6 Wavetables), `audio/synth.ts` (Synth), `audio/soundRender.ts` (Offline-Render), UI-Ansicht „Sound Designer“, Voice `synth` mit `Track.patch` (validiert, gespeichert, MIDI-Export als Perc/Noten).
 - Backend: `/api/sound` (Claude liefert nur Parameter; Client klemmt per `cleanPatch`); Prompt `SOUND_PROMPT`.

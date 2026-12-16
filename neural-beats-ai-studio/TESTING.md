@@ -18,3 +18,7 @@ Phase 5 im Smoke-Test: die 8 Beispiel-Sounds rendern endlich, nicht stumm, ohne 
 Nicht getestet: **Wie die Sounds klingen**, **Hörqualität von MP3/Fills/Evolution**, **MIDI-Datei in einer echten DAW** (nur eigener Round-Trip-Leser), **MIDI-Hardware**, MP3-Decoding, andere Browser, echte Claude-API (kein Schlüssel/Netz in der Testumgebung).
 
 Nicht automatisiert: Hörqualität, MIDI-Hardware, andere Browser.
+
+## Desktop (Electron)
+- Unit: `tests/desktop.test.ts` (läuft mit `npm test`).
+- Smoke: `npm run build && cd desktop && npm install && npm run smoke` (benötigt `xvfb-run`; startet Electron dreimal: ohne Schlüssel, Neustart/Autosave, mit Schlüssel + Fake-Upstream). Geprüft: Laden über `nb://app`, Backend-Health, CSP-Header, Traversal, kein Node im Renderer, IPC-Sperre, `window.open`/Fremdnavigation blockiert, Mikrofon verweigert, Autosave über Neustart, KI-Kette, Schlüssel nicht im DOM. **Nicht getestet:** Windows/macOS, Schlüssel-Dialog per Klick, `safeStorage` real, Installer.

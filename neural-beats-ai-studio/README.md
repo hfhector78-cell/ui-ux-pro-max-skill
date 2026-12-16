@@ -1,7 +1,7 @@
 # NEURAL BEATS AI STUDIO
 
 KI-gestützte, vollständig editierbare Beatmaschine / generative DAW im Browser.
-**Stand: Phase 5 – Next Generation (lauffähig, Phasen 1–4 enthalten; Desktop/VST3 nur bewertet).** Siehe [ROADMAP.md](ROADMAP.md).
+**Stand: Phase 5 – Next Generation (lauffähig, Phasen 1–4 enthalten; Electron-Desktop-Hülle enthalten, VST3 nur bewertet).** Siehe [ROADMAP.md](ROADMAP.md).
 
 ## Schnellstart
 
@@ -64,7 +64,8 @@ Drei neue Ansichten: **Arrangement · KI Mix · Export**.
 - **Schnittstelle für generative Audio-KI:** `AudioGenerator` (`src/core/plugins.ts`) mit `kind: 'parametric' | 'neural'`. Eingebaut ist nur der parametrische Anbieter; **es ist kein neuronales Modell enthalten**, die UI sagt das.
 - **Plugin-Architektur:** `registerPlugin({ genres, archetypes, generators })`.
 - **PWA / Offline-Installation:** App-Shell wird gecacht, die App startet offline (`npm run test:pwa`).
-- **Desktop & VST3:** Bewertung und Plan in [DESKTOP_VST3.md](DESKTOP_VST3.md) – **nichts davon ist gebaut**.
+- **Desktop (Electron):** `desktop/` – `cd desktop && npm install && npm start` (baut das Frontend und öffnet es in einem Fenster). Eigenes Schema `nb://app` (stabile Herkunft → Autosave/Samples bleiben erhalten), das Backend läuft im selben Prozess, der API-Schlüssel kommt aus `ANTHROPIC_API_KEY` oder wird über *Datei → KI-Schlüssel setzen* **verschlüsselt über das Betriebssystem** gespeichert (nie im Renderer). Gehärtet: Sandbox, `contextIsolation`, CSP, keine Fremdnavigation/`window.open`, nur MIDI-Berechtigung. Test: `cd desktop && npm run smoke` (xvfb). **Kein Installer, keine Signierung, kein Auto-Update.**
+- **VST3:** nur Bewertung in [DESKTOP_VST3.md](DESKTOP_VST3.md) – nicht gebaut.
 
 ## Ehrliche Einschränkungen
 
@@ -88,6 +89,6 @@ Drei neue Ansichten: **Arrangement · KI Mix · Export**.
 - **Render-Zeit:** Offline-Renderings laufen in der CI/Sandbox ungefähr in Echtzeit (Software-Audio); auf echten Rechnern ist das deutlich schneller. Stem-Export und Mix-Messung rendern je Spur einmal (daher bei langen Songs lang) – Fortschritt wird angezeigt.
 - **Sound Designer:** Die lokale Text-Erkennung kennt feste Archetypen/Modifikatoren (deutsch/englisch); freie Beschreibungen jenseits davon ergeben einen neutralen Patch. Claude liefert Parameter, deren Klangqualität ich nicht beurteilen konnte. Portamento merkt sich die letzte Note je Spur (nicht je Stimme, der Synth ist monophon pro Note-Event; Akkorde gleiten nicht korrekt). Die Hüllkurve gibt Noten mindestens Attack+Decay Länge. Sound-Patches liegen in der Projektdatei (nicht in der Sample-Bibliothek); eine Preset-Bibliothek für Patches fehlt.
 - **Neuronales Audio:** nicht vorhanden. Die Schnittstelle ist vorbereitet, aber ohne Modell inaktiv; ein echtes Modell (Server oder lokal) wäre ein eigenes Projekt (Latenz, Rechte, Lizenz der Trainingsdaten).
-- **Desktop/VST3:** nur bewertet, nicht umgesetzt. PWA-Installation getestet nur in Chromium.
+- **Desktop:** Electron-Hülle nur unter Linux/xvfb getestet (Windows/macOS ungetestet; `safeStorage` dort Keychain/DPAPI, unter Linux ggf. ohne Schlüsselbund nicht verfügbar → Schlüssel dann nur per Umgebungsvariable). Das lokale Backend lauscht auf einem zufälligen Loopback-Port; andere Prozesse desselben Nutzers könnten ihn ansprechen (Rate-Limit aktiv). Keine Installer/Signierung. **VST3:** nur bewertet. PWA-Installation nur in Chromium getestet.
 - Noch nicht umgesetzt: Beginner-/Pro-Modus, Preset-Verwaltung.
 - Klangqualität (auch Mixer-Effekte, Hall, Chorus, Time Stretch) wurde messtechnisch (Pegel, Clipping, NaN, Reproduzierbarkeit), aber nicht per Gehör beurteilt.

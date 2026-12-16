@@ -5,7 +5,8 @@ Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
 - Echtes neuronales Audio-Modell hinter `AudioGenerator` (Server/lokal), Patch-Preset-Bibliothek, polyphoner Synth mit Glide je Stimme, Aufnahme der Sound-Designer-Tastatur
-- Desktop-App (Electron) und ggf. VST3/CLAP – Plan in DESKTOP_VST3.md
+- Desktop: Installer (electron-builder), Code-Signierung, Auto-Update, Tests auf Windows/macOS; Datei-Dialoge für Projekt öffnen/speichern statt Browser-Download
+- Ggf. VST3/CLAP – Plan in DESKTOP_VST3.md
 - Service-Worker-Update-Hinweis in der UI
 - Arrangement: Audio-Clips auf der Timeline, Übergangs-Effekte (Riser/Crash), Abschnitts-Voice-Overrides, Drag-and-drop der Abschnitte
 - Automation: weitere Parameter (Sends, EQ, Pan, Tempo), Aufnahme von Reglerbewegungen
