@@ -1,5 +1,5 @@
 import { hash01 } from './rng';
-import type { Project } from './types';
+import type { Project, Step } from './types';
 
 export interface TriggerEvent {
   trackId: string;
@@ -9,6 +9,9 @@ export interface TriggerEvent {
   /** Dauer in Sekunden */
   dur: number;
 }
+
+/** Optionale Sicht auf das Projekt (Song-Abschnitt): aktive Spuren, abweichende Patterns, Velocity-Faktor. */
+export interface StepView { active?: Set<string>; steps?: Record<string, Step[]>; vel?: number }
 
 export const stepDuration = (bpm: number): number => 60 / bpm / 4;
 
@@ -21,16 +24,18 @@ export const swingOffset = (globalStep: number, bpm: number, swing: number): num
  * Jede Spur wrappt mit ihrer eigenen Länge (=> Polyrhythmen/Polymeter).
  * Probability ist deterministisch aus (seed, globalStep, spur) – Echtzeit und Offline-Render klingen identisch.
  */
-export function eventsForStep(project: Project, globalStep: number, gridTime: number): TriggerEvent[] {
+export function eventsForStep(project: Project, globalStep: number, gridTime: number, view?: StepView, seedStep = globalStep): TriggerEvent[] {
   const out: TriggerEvent[] = [];
   const sd = stepDuration(project.bpm);
   const base = gridTime + swingOffset(globalStep, project.bpm, project.swing);
   project.tracks.forEach((t, ti) => {
-    const n = t.steps.length;
+    if (view?.active && !view.active.has(t.id)) return;
+    const steps = view?.steps?.[t.id] ?? t.steps;
+    const n = steps.length;
     if (n === 0) return;
-    const step = t.steps[globalStep % n];
+    const step = steps[globalStep % n];
     if (!step.on) return;
-    if (step.prob < 1 && hash01(project.seed, globalStep, ti) >= step.prob) return;
+    if (step.prob < 1 && hash01(project.seed, seedStep, ti) >= step.prob) return;
     const start = base + step.micro * sd;
     const r = Math.max(1, Math.min(4, Math.round(step.ratchet)));
     // Akkord: Grundnote + Zusatzintervalle (nur melodische Spuren)
@@ -41,7 +46,7 @@ export function eventsForStep(project: Project, globalStep: number, gridTime: nu
         out.push({
           trackId: t.id,
           time: start + (k * sd) / r,
-          vel: step.vel * Math.pow(0.88, k) * chordGain,
+          vel: Math.min(1, step.vel * Math.pow(0.88, k) * chordGain * (view?.vel ?? 1)),
           note,
           dur: (Math.max(1, step.len) * sd) / r,
         });

@@ -99,6 +99,35 @@ export interface Track {
   params: TrackParams;
 }
 
+export const SECTION_KINDS = ['intro', 'verse', 'prehook', 'hook', 'chorus', 'bridge', 'breakdown', 'buildup', 'drop', 'outro'] as const;
+export type SectionKind = (typeof SECTION_KINDS)[number];
+
+/** Songabschnitt (Pattern-Block): welche Spuren spielen, mit welchen (variierten) Patterns. */
+export interface Section {
+  id: string;
+  kind: SectionKind;
+  name: string;
+  /** Länge in Takten (1..8) */
+  bars: number;
+  /** IDs der aktiven Spuren */
+  tracks: string[];
+  /** Abweichende Patterns je Spur (Pattern-Block). Länge = Vielfaches von 16 Steps, loopt innerhalb des Abschnitts. Fehlt ein Eintrag, gilt das Spur-Pattern. */
+  patterns: Record<string, Step[]>;
+  /** Velocity-Faktor des Abschnitts 0.3..1.3 */
+  vel: number;
+}
+
+export const AUTOMATION_PARAMS = ['volume', 'filter', 'master'] as const;
+export type AutomationParam = (typeof AUTOMATION_PARAMS)[number];
+export interface AutomationPoint { /** Song-Position in 16tel-Steps */ t: number; /** volume/master: 0..1.5 (Faktor), filter: Hz (20..20000) */ v: number }
+export interface AutomationLane {
+  id: string;
+  param: AutomationParam;
+  /** Spur-ID (volume, filter) – bei 'master' ignoriert */
+  trackId: string;
+  points: AutomationPoint[];
+}
+
 export interface Project {
   version: 1;
   name: string;
@@ -118,6 +147,9 @@ export interface Project {
   progression: number[];
   fx: Fx;
   pads: Pad[];
+  /** Song-Arrangement; leer = reiner Pattern-/Loop-Modus */
+  arrangement: Section[];
+  automation: AutomationLane[];
   tracks: Track[];
 }
 

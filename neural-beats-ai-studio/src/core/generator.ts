@@ -213,6 +213,8 @@ export function generateProject(opts: GenerateOptions): Project {
     progression: prog,
     fx: defaultFx(),
     pads: defaultPads(tracks, key.root),
+    arrangement: [],
+    automation: [],
     tracks,
   };
 }

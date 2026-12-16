@@ -1,3 +1,4 @@
+import { eventsForSongStep, hasSong, songSteps } from '../core/arrangement';
 import { eventsForStep, stepDuration } from '../core/sequencer';
 import type { Project, Track } from '../core/types';
 import { AudioGraph } from './graph';
@@ -15,6 +16,11 @@ export class Transport {
   private history: { step: number; time: number }[] = [];
   private syncedFor: Project | null = null;
   playing = false;
+  /** Song-Modus: spielt das Arrangement (statt Loop) */
+  songMode = false;
+  loopSong = true;
+  /** Song-Ende erreicht (nur ohne Loop) */
+  finished = false;
 
   constructor(private getProject: () => Project) {}
 
@@ -32,11 +38,14 @@ export class Transport {
   get analyser(): AnalyserNode | null { return this.graph?.analyser ?? null; }
   get sampleRate(): number { return this.ctx?.sampleRate ?? 0; }
 
-  start(): void {
+  start(o: { song?: boolean; loop?: boolean; from?: number } = {}): void {
     if (this.playing) return;
+    this.songMode = !!o.song && hasSong(this.getProject());
+    this.loopSong = o.loop ?? true;
+    this.finished = false;
     const g = this.ensure();
     this.playing = true;
-    this.step = 0;
+    this.step = this.songMode ? Math.max(0, Math.floor(o.from ?? 0)) : 0;
     this.history = [];
     this.nextTime = g.ctx.currentTime + 0.06;
     this.tick();
@@ -63,8 +72,14 @@ export class Transport {
     }
     const byId = new Map(project.tracks.map((t) => [t.id, t]));
     const horizon = g.ctx.currentTime + LOOKAHEAD;
+    const total = this.songMode ? songSteps(project) : Infinity;
     while (this.nextTime < horizon) {
-      for (const ev of eventsForStep(project, this.step, this.nextTime)) {
+      if (this.songMode && this.step >= total) {
+        if (this.loopSong && total > 0) this.step = 0;
+        else { this.finished = true; return; }
+      }
+      if (this.songMode) g.scheduleAutomation(project, this.step, this.nextTime);
+      for (const ev of this.songMode ? eventsForSongStep(project, this.step, this.nextTime) : eventsForStep(project, this.step, this.nextTime)) {
         const t = byId.get(ev.trackId);
         if (t) g.trigger(t, ev);
       }

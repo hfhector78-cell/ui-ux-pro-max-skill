@@ -50,6 +50,14 @@ export function localProducer(text: string, p: Project): ProducerResult {
   }
   const create = has('erstelle', 'erzeuge', 'mach einen', 'mache einen', 'generiere', 'create', 'neuen beat', 'neuer beat') || (found.length > 0 && !has('aggress', 'härter', 'haerter', 'komplex'));
 
+  if (has('arrangement', 'komplette song', 'ganzen song', 'songstruktur', 'song daraus', 'full song', 'arrange')) {
+    const template = has('edm', 'drop', 'build') ? 'edm' : has('kurz', 'short') ? 'short' : 'standard';
+    return { reply: `Ich baue aus dem Loop ein Arrangement („${template}“) mit Abschnitten, Variationen und Fills. Gesperrte Spuren behalten ihr Original-Pattern.`, actions: [{ type: 'arrange', template }] };
+  }
+  if (has('weiterentwickel', 'evolve', 'evolution', 'abwechslungsreicher', 'mehr abwechslung') && p.arrangement.length > 0) {
+    return { reply: 'Ich entwickle alle Abschnitte weiter: Betonungen bleiben, schwache Zählzeiten variieren, Fills im letzten Takt.', actions: [{ type: 'evolve', amount: 0.55 }] };
+  }
+
   const dna: Partial<Dna> = {};
   const add = (d: Partial<Dna>) => { for (const k of DNA_KEYS) if (d[k] !== undefined) dna[k] = clamp((dna[k] ?? p.dna[k]) + (d[k] ?? 0), 0, 100); };
   if (has('düster', 'duester', 'dunkel', 'dark')) { add({ darkness: 35 }); notes.push('dunkler'); }

@@ -1,6 +1,7 @@
 import { SCALES, clamp, type ScaleName } from './theory';
 import type { Mixer, Pad } from './types';
 import { defaultPads } from './generator';
+import { AUTOMATION_PARAMS, SECTION_KINDS, type AutomationLane, type Section } from './types';
 import { DNA_KEYS, defaultDna, defaultFx, defaultMixer, defaultStep, type Project, type Step, type Track, type TrackKind, type Voice } from './types';
 
 /**
@@ -34,6 +35,53 @@ function cleanMixer(raw: unknown): Mixer {
     dist: num(raw.dist, 0, 0, 1), limiter: raw.limiter === true, chorus: num(raw.chorus, 0, 0, 1), width: num(raw.width, 1, 0, 2),
     sendReverb: num(raw.sendReverb, 0, 0, 1), sendDelay: num(raw.sendDelay, 0, 0, 1), sidechain: num(raw.sidechain, 0, 0, 1),
   };
+}
+
+const ID_RE = /^[\w-]{1,64}$/;
+function cleanSections(raw: unknown, trackIds: Set<string>): Section[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Section[] = [];
+  const seen = new Set<string>();
+  for (const s of raw.slice(0, 64)) {
+    if (!isObj(s) || typeof s.id !== 'string' || !ID_RE.test(s.id) || seen.has(s.id)) continue;
+    const kind = SECTION_KINDS.find((k) => k === s.kind);
+    if (!kind) continue;
+    seen.add(s.id);
+    const patterns: Record<string, Step[]> = {};
+    if (isObj(s.patterns)) {
+      for (const [tid, arr] of Object.entries(s.patterns).slice(0, 32)) {
+        if (!trackIds.has(tid) || !Array.isArray(arr) || arr.length < 1) continue;
+        const n = Math.min(128, Math.ceil(arr.length / 16) * 16);
+        const steps = arr.slice(0, 128).map(cleanStep);
+        while (steps.length < n) steps.push(defaultStep());
+        patterns[tid] = steps;
+      }
+    }
+    out.push({
+      id: s.id, kind, name: typeof s.name === 'string' ? s.name.slice(0, 40) : kind,
+      bars: Math.round(num(s.bars, 4, 1, 8)),
+      tracks: Array.isArray(s.tracks) ? s.tracks.filter((x): x is string => typeof x === 'string' && trackIds.has(x)).slice(0, 32) : [],
+      patterns, vel: num(s.vel, 1, 0.3, 1.3),
+    });
+  }
+  return out;
+}
+function cleanLanes(raw: unknown, trackIds: Set<string>): AutomationLane[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AutomationLane[] = [];
+  for (const l of raw.slice(0, 32)) {
+    if (!isObj(l) || typeof l.id !== 'string' || !ID_RE.test(l.id)) continue;
+    const param = AUTOMATION_PARAMS.find((x) => x === l.param);
+    if (!param) continue;
+    const trackId = typeof l.trackId === 'string' ? l.trackId : '';
+    if (param !== 'master' && !trackIds.has(trackId)) continue;
+    const pts = Array.isArray(l.points) ? l.points.slice(0, 256).filter(isObj).map((p) => ({
+      t: num(p.t, 0, 0, 100000),
+      v: param === 'filter' ? num(p.v, 8000, 20, 20000) : num(p.v, 1, 0, 1.5),
+    })).sort((a, b) => a.t - b.t) : [];
+    if (pts.length) out.push({ id: l.id, param, trackId: param === 'master' ? '' : trackId, points: pts });
+  }
+  return out;
 }
 
 function cleanStep(raw: unknown): Step {
@@ -135,6 +183,8 @@ export function validateProject(raw: unknown): ValidationResult {
       progression: progression.length ? progression : [0],
       fx,
       pads,
+      arrangement: cleanSections(raw.arrangement, trackIds),
+      automation: cleanLanes(raw.automation, trackIds),
       seed: Math.floor(num(raw.seed, 1, 0, 4294967295)),
       key: { root: Math.round(num(key.root, 0, 0, 11)), scale },
       masterVolume: num(raw.masterVolume, 0.8, 0, 1),

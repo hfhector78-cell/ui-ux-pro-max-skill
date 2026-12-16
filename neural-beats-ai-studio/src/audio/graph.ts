@@ -1,5 +1,6 @@
 import type { Fx, Mixer, Project, Track } from '../core/types';
 import type { TriggerEvent } from '../core/sequencer';
+import { laneValueAt } from '../core/automation';
 import { driveCurve, playVoice } from './voices';
 
 interface Seg { input: AudioNode; output: AudioNode }
@@ -18,6 +19,8 @@ interface Channel {
   width: Seg & { gains: GainNode[] };
   pan: StereoPannerNode;
   fader: GainNode;
+  /** Automations-Gain (Lautstärke-Lane), getrennt vom Fader, damit sync() ihn nicht überschreibt */
+  auto: GainNode;
   duck: GainNode;
   analyser: AnalyserNode;
   sendRev: GainNode;
@@ -63,6 +66,7 @@ export class AudioGraph {
   readonly master: GainNode;
   readonly analyser: AnalyserNode;
   private limiter: DynamicsCompressorNode;
+  private masterAuto: GainNode;
   private ceiling: WaveShaperNode;
   private out: GainNode;
   private channels = new Map<string, Channel>();
@@ -84,7 +88,9 @@ export class AudioGraph {
     this.out.gain.value = 0.7; // Kompressor-Auto-Makeup in Chrome hebt den Pegel an
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 2048;
-    this.master.connect(this.limiter);
+    this.masterAuto = ctx.createGain();
+    this.master.connect(this.masterAuto);
+    this.masterAuto.connect(this.limiter);
     this.limiter.connect(this.out);
     this.out.connect(this.ceiling);
     this.ceiling.connect(this.analyser);
@@ -137,16 +143,17 @@ export class AudioGraph {
     gains[0].connect(mg, 0, 0); gains[1].connect(mg, 0, 0); gains[2].connect(mg, 0, 1); gains[3].connect(mg, 0, 1);
     const pan = c.createStereoPanner();
     const fader = c.createGain();
+    const auto = c.createGain();
     const duck = c.createGain();
     const analyser = c.createAnalyser(); analyser.fftSize = 1024;
     const sendRev = c.createGain(), sendDel = c.createGain();
-    pan.connect(fader); fader.connect(duck); duck.connect(this.master); duck.connect(analyser);
+    pan.connect(auto); auto.connect(fader); fader.connect(duck); duck.connect(this.master); duck.connect(analyser);
     duck.connect(sendRev); sendRev.connect(this.reverbIn);
     duck.connect(sendDel); sendDel.connect(this.delayIn);
     return {
       input, eq: { input: low, output: high }, eqLow: low, eqMid: mid, eqHigh: high, filter, comp, dist, limiter,
       chorus: { input: cIn, output: cOut, wet, dry }, width: { input: wIn, output: mg, gains },
-      pan, fader, duck, analyser, sendRev, sendDel, sig: '', distKey: -1,
+      pan, fader, auto, duck, analyser, sendRev, sendDel, sig: '', distKey: -1,
     };
   }
 
@@ -226,6 +233,26 @@ export class AudioGraph {
         const d = this.channels.get(id)!.duck.gain;
         d.setValueAtTime(1 - m.sidechain * 0.9, t);
         d.linearRampToValueAtTime(1, t + 0.18);
+      }
+    }
+  }
+
+  /**
+   * Plant alle Automations-Lanes für den Song-Step `songStep` (Rampe bis zum nächsten Step, 1/16-Auflösung).
+   * Lautstärke/Master wirken als Faktor (auf eigenen Gain-Knoten), Filter setzt die Cutoff (nur wenn der Filter der Spur aktiv ist).
+   */
+  scheduleAutomation(p: Pick<Project, 'automation' | 'bpm'>, songStep: number, time: number): void {
+    if (this.disposed || p.automation.length === 0) return;
+    const t0 = Math.max(time, this.ctx.currentTime);
+    const t1 = t0 + 60 / p.bpm / 4;
+    for (const lane of p.automation) {
+      const v0 = laneValueAt(lane, songStep), v1 = laneValueAt(lane, songStep + 1);
+      const prm = lane.param === 'master' ? this.masterAuto.gain : lane.param === 'volume' ? this.channels.get(lane.trackId)?.auto.gain : this.channels.get(lane.trackId)?.filter.frequency;
+      if (!prm) continue;
+      prm.setValueAtTime(v0, t0);
+      if (v1 !== v0) {
+        if (lane.param === 'filter') prm.exponentialRampToValueAtTime(Math.max(20, v1), t1);
+        else prm.linearRampToValueAtTime(v1, t1);
       }
     }
   }

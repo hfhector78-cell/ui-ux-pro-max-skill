@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 – Phase 4: Advanced Production
+- Datenmodell: `Project.arrangement` (Abschnitte mit aktiven Spuren, Pattern-Blöcken, Velocity) und `Project.automation` (Lanes); alte Projekte laden mit leeren Listen. Validierung klemmt/verwirft kaputte Abschnitte und Lanes.
+- Song-Modus: `eventsForSongStep`/`collectEvents` (reine Funktionen) für Echtzeit, Offline-Render und MIDI-Export aus einer Quelle; Transport mit Song-Wiedergabe, Loop-Option, Start ab Abschnitt.
+- Smart Beat Evolution (`core/evolve.ts`): Variation, Drum-Fills, Build-ups, Arrangement-Vorlagen (Standard/EDM/Kurz), Abschnitts-Evolution; Locks respektiert.
+- Automation (`core/automation.ts`, `AudioGraph.scheduleAutomation`): Spur-Lautstärke, Spur-Filter, Master – eigene Gain-Knoten, damit `sync()` sie nicht überschreibt.
+- Mix-Analyse (`core/mixAnalysis.ts`): FFT-Bänder, **BS.1770-4-Lautheit mit Gating** (ersetzt die RMS-Näherung im Assistenten), Regeln → Vorschläge, `applySuggestions` (ein Undo-Schritt, Locks).
+- Export: MIDI (SMF Typ 1) mit Round-Trip-Leser, ZIP-Writer (stored), Stems, nahtloser Loop (Ausklang gefaltet), MP3 (lamejs, lazy), Backup inkl. Samples; `renderProject` mit Optionen (`song`, `only`).
+- KI-Aktionen `arrange` und `evolve` (Backend-Whitelist + Prompt, lokaler Producer erkennt Schlüsselwörter).
+- Fix (vom Smoke-Test gefunden): Der Master-Absenken-Vorschlag war bei saturiertem Master-Bus wirkungslos (0,5 dB änderten den Peak nicht) → erster Schritt jetzt −3 dB mit Hinweis zum Neu-Messen.
+- Tests: 111 Unit-/Backend-Tests (27 neu); Smoke-Test misst Song-Render, Abschnittsdynamik, Master-/Filter-Automation, Stem-Sidechain, Loop-Länge, MP3-Header/-Größe, MIDI-Header, den Mix-Assistenten im geschlossenen Kreis und testet die UI inkl. aller Download-Formate (ZIP per Python `zipfile`).
+
 ## 0.3.0 – Phase 3: Professional Studio
 - Mixer-Graph neu: Kanalzug (Gain, EQ, Filter, Kompressor, Distortion, Limiter, Chorus, Stereobreite, Pan, Fader, Sidechain-Duck), Reverb-/Delay-Returns, Kanal- und Master-Metering (Spektrum, Korrelation, Clipping).
 - Piano Roll mit Akkordeditor, Pads mit Echtzeitaufnahme und Web MIDI, Sample Studio (Import, Edit, Chop, Analyse, Bibliothek), Sample-Spuren.

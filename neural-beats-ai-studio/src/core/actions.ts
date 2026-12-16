@@ -1,3 +1,4 @@
+import { TEMPLATE_NAMES, buildArrangement, evolveSection } from './evolve';
 import { generateProject } from './generator';
 import { listGenres } from './genres';
 import { hash01 } from './rng';
@@ -17,7 +18,9 @@ export type Action =
   | { type: 'set_params'; bpm?: number; swing?: number }
   | { type: 'set_track'; trackId: string; volume?: number; pan?: number; mute?: boolean; solo?: boolean; voice?: Voice; params?: Partial<Track['params']> }
   | { type: 'set_steps'; trackId: string; steps: StepPatch[] }
-  | { type: 'humanize'; amount: number; tracks?: string[] };
+  | { type: 'humanize'; amount: number; tracks?: string[] }
+  | { type: 'arrange'; template: string }
+  | { type: 'evolve'; sectionId?: string; amount: number };
 
 const KIND_VOICES: Record<TrackKind, Voice[]> = {
   drum: ['kick', 'snare', 'clap', 'hatC', 'hatO', 'perc'], bass: ['808', 'sub', 'saw'], melody: ['pluck', 'keys', 'pad'], sample: ['sample'],
@@ -79,6 +82,13 @@ export function sanitizeActions(raw: unknown): { actions: Action[]; warnings: st
         break;
       }
       case 'humanize': actions.push({ type: 'humanize', amount: numIn(a.amount, 0, 1) ?? 0.5, tracks: ids(a.tracks) }); break;
+      case 'arrange': {
+        const template = typeof a.template === 'string' && TEMPLATE_NAMES.includes(a.template) ? a.template : 'standard';
+        if (a.template !== template) warnings.push('Unbekanntes Arrangement-Template – „standard“ verwendet');
+        actions.push({ type: 'arrange', template });
+        break;
+      }
+      case 'evolve': actions.push({ type: 'evolve', sectionId: typeof a.sectionId === 'string' ? a.sectionId.slice(0, 64) : undefined, amount: numIn(a.amount, 0, 1) ?? 0.5 }); break;
       default: warnings.push(`Unbekannter Aktionstyp: ${a.type.slice(0, 30)}`);
     }
   }
@@ -140,6 +150,24 @@ export function applyActions(input: Project, actions: Action[]): { project: Proj
         }
         p = { ...p, tracks: p.tracks.map((x) => (x.id === t.id ? { ...t, steps } : x)) };
         log.push(`Spur „${t.name}“: ${n} Steps geändert`);
+        break;
+      }
+      case 'arrange': {
+        p = { ...p, arrangement: buildArrangement(p, a.template, p.seed), automation: [] };
+        log.push(`Arrangement „${a.template}“: ${p.arrangement.map((s) => `${s.name} (${s.bars})`).join(' · ')} – gesperrte Spuren behalten ihr Original-Pattern`);
+        break;
+      }
+      case 'evolve': {
+        if (p.arrangement.length === 0) { log.push('Kein Arrangement vorhanden – zuerst „Arrangement erstellen“'); break; }
+        const targets = a.sectionId ? [a.sectionId] : p.arrangement.map((s) => s.id);
+        let n = 0;
+        for (const id of targets) {
+          const r = evolveSection(p, id, p.seed + n * 101 + 17, a.amount);
+          if (!r) { log.push(`Abschnitt „${id}“ existiert nicht`); continue; }
+          p = { ...p, arrangement: p.arrangement.map((s) => (s.id === id ? r.section : s)) };
+          n++;
+        }
+        log.push(`Beat-Evolution: ${n} Abschnitt(e) variiert (Betonungen bleiben, Fills im letzten Takt)`);
         break;
       }
       case 'humanize': {

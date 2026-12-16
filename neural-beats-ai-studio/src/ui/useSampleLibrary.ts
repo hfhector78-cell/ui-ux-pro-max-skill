@@ -17,9 +17,9 @@ async function decode(bytes: ArrayBuffer): Promise<AudioBuffer> {
 export function useSampleLibrary() {
   const [list, setList] = useState<SampleMeta[]>([]);
 
-  useEffect(() => {
-    let alive = true;
-    void allSamples().then(async (rows) => {
+  const reload = useCallback(async (): Promise<void> => {
+    {
+      const rows = await allSamples();
       const metas: SampleMeta[] = [];
       for (const r of rows) {
         try {
@@ -28,10 +28,10 @@ export function useSampleLibrary() {
           metas.push(r.meta);
         } catch { /* beschädigtes Sample überspringen */ }
       }
-      if (alive) setList(metas.sort((a, b) => b.createdAt - a.createdAt));
-    });
-    return () => { alive = false; };
+      setList(metas.sort((a, b) => b.createdAt - a.createdAt));
+    }
   }, []);
+  useEffect(() => { void reload(); }, [reload]);
 
   const store = useCallback(async (meta: SampleMeta, ch: Channels): Promise<SampleMeta> => {
     const buffer = fromChannels(ch, meta.sampleRate);
@@ -80,6 +80,6 @@ export function useSampleLibrary() {
     setList((l) => l.filter((x) => x.id !== id));
   }, []);
 
-  return { list, importFile, addChannels, replaceAudio, patchMeta, remove };
+  return { list, reload, importFile, addChannels, replaceAudio, patchMeta, remove };
 }
 export type SampleLibrary = ReturnType<typeof useSampleLibrary>;

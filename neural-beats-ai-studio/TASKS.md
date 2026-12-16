@@ -4,7 +4,12 @@
 Siehe CHANGELOG.md.
 
 ## Offen / nächste Schritte
-- Phase 4: Arrangement, Automation, Smart Beat Evolution, KI-Mixing/Mastering, MP3-/MIDI-/Stem-Export
+- Phase 5: erweiterte Soundgenerierung/Sound-Designer-KI, optionale generative Audio-KI, Desktop-Version, VST3-Prüfung, Plugin-Architektur
+- Arrangement: Audio-Clips auf der Timeline, Übergangs-Effekte (Riser/Crash), Abschnitts-Voice-Overrides, Drag-and-drop der Abschnitte
+- Automation: weitere Parameter (Sends, EQ, Pan, Tempo), Aufnahme von Reglerbewegungen
+- Mastering: True-Peak-Limiter/Mastering-EQ im Master-Bus, damit Lautheitsziele erreichbar werden
+- Preset-Verwaltung (Spur-/Mixer-/Projektvorlagen), Beginner-/Pro-Modus
+- Smoke-Test beschleunigen (Offline-Render ist in der Sandbox ~Echtzeit)
 - MIDI mit echter Hardware verifizieren; MIDI-Learn/CC-Mapping; Step-Eingabe über MIDI
 - Echte LUFS-Messung (BS.1770) statt RMS-Näherung; True-Peak-Limiter (Look-ahead, evtl. AudioWorklet)
 - Polyphonie auf Step-Ebene (mehrere unabhängige Noten pro Position), Piano-Roll-Velocity-Lane

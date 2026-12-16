@@ -4,6 +4,8 @@ import { renderProject } from '../audio/offline';
 import { encodeWav } from '../audio/wav';
 import { applyActions, type Action } from '../core/actions';
 import { generateProject } from '../core/generator';
+import { locate } from '../core/arrangement';
+import { applySuggestions, type Suggestion } from '../core/mixAnalysis';
 import { regenerate } from '../core/regenerate';
 import { chordsFromProgression, harmonize } from '../core/chords';
 import { padForNote } from '../core/midi';
@@ -22,6 +24,9 @@ import { Meter } from './Meter';
 import { MixerView } from './Mixer';
 import { Pads } from './Pads';
 import { PianoRoll } from './PianoRoll';
+import { ArrangementView } from './ArrangementView';
+import { ExportStudio } from './ExportStudio';
+import { MixAssistant } from './MixAssistant';
 import { SampleStudio } from './SampleStudio';
 import { useMidi } from './useMidi';
 import { useSampleLibrary } from './useSampleLibrary';
@@ -30,8 +35,8 @@ import { useHistory } from './useHistory';
 
 const initialProject = (): Project => generateProject({ genre: 'trap', seed: 808, steps: 16 });
 
-function download(name: string, data: BlobPart, type: string): void {
-  const url = URL.createObjectURL(new Blob([data], { type }));
+function download(name: string, data: BlobPart | Uint8Array, type: string): void {
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = name;
@@ -53,17 +58,22 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'edit' | 'producer' | 'generator'>('edit');
   const [aiAvailable, setAiAvailable] = useState(false);
-  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer'>('seq');
+  const [view, setView] = useState<'seq' | 'roll' | 'pads' | 'samples' | 'mixer' | 'arrange' | 'mixai' | 'export'>('seq');
+  const [songPlaying, setSongPlaying] = useState(false);
+  const [songLoop, setSongLoop] = useState(true);
   const [padFlash, setPadFlash] = useState<Record<number, number>>({});
   const [recording, setRecording] = useState(false);
   const [quantizeRec, setQuantizeRec] = useState(true);
   const rec = useRef({ on: false, q: true });
   rec.current = { on: recording, q: quantizeRec };
+  const endTimer = useRef(0);
   const lib = useSampleLibrary();
   const taps = useRef<number[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const genres = useMemo(listGenres, []);
+  /** Im Song-Modus zeigt der Sequencer den Step innerhalb des aktuellen Abschnitts. */
+  const seqStep = songPlaying && playStep >= 0 ? (locate(project, playStep)?.local ?? -1) : playStep;
   const length = project.tracks[0]?.steps.length ?? 16;
   const track = project.tracks.find((t) => t.id === activeTrack) ?? project.tracks[0];
 
@@ -85,6 +95,7 @@ export function App() {
 
   useEffect(() => { void checkAi().then(setAiAvailable); }, []);
 
+  const stopAll = useCallback(() => { transport.stop(); setPlaying(false); setSongPlaying(false); }, [transport]);
   // Playhead
   useEffect(() => {
     if (!playing) { setPlayStep(-1); return; }
@@ -93,16 +104,25 @@ export function App() {
     const loop = () => {
       const s = transport.currentStep();
       if (s >= 0 && s !== last) { last = s; setPlayStep(s); }
+      if (transport.finished && transport.songMode && !endTimer.current) {
+        // Song-Ende (ohne Loop): Ausklang (Delay/Reverb) noch 2,5 s hören, dann stoppen
+        endTimer.current = window.setTimeout(() => { endTimer.current = 0; stopAll(); }, 2500);
+      }
       raf = requestAnimationFrame(loop);
     };
     loop();
     return () => cancelAnimationFrame(raf);
-  }, [playing, transport]);
+  }, [playing, transport, stopAll]);
 
   const togglePlay = useCallback(() => {
-    if (transport.playing) { transport.stop(); setPlaying(false); }
+    if (transport.playing) stopAll();
     else { transport.start(); setPlaying(true); }
-  }, [transport]);
+  }, [transport, stopAll]);
+  const playSong = useCallback((from = 0) => {
+    if (transport.playing) { stopAll(); return; }
+    transport.start({ song: true, loop: songLoop, from });
+    setPlaying(true); setSongPlaying(transport.songMode);
+  }, [transport, songLoop, stopAll]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -322,13 +342,13 @@ export function App() {
       <main className="main">
         <div className="leftcol">
           <nav className="views" role="tablist" aria-label="Ansicht">
-            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer']] as const).map(([id, label]) => (
+            {([['seq', 'Step Sequencer'], ['roll', 'Piano Roll'], ['pads', 'MPC Pads'], ['samples', 'Sample Studio'], ['mixer', 'Mixer'], ['arrange', 'Arrangement'], ['mixai', 'KI Mix'], ['export', 'Export']] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
             ))}
           </nav>
           {view === 'seq' && (
             <Sequencer
-              project={project} playStep={playStep} selected={selected} activeTrack={track.id}
+              project={project} playStep={seqStep} selected={selected} activeTrack={track.id}
               onToggle={toggleStep}
               onAudition={(t) => transport.audition(t, t.steps.find((s) => s.on)?.note)}
               onTrack={(id, patch) => patchTrack(id, (t) => ({ ...t, ...patch }))}
@@ -339,7 +359,7 @@ export function App() {
           )}
           {view === 'roll' && (pitched ? (
             <PianoRoll
-              project={project} track={pitched} playStep={playStep}
+              project={project} track={pitched} playStep={seqStep}
               selected={selected?.trackId === pitched.id ? selected.index : null}
               onSelect={(i) => { setActiveTrack(pitched.id); setSelected(i === null ? null : { trackId: pitched.id, index: i }); }}
               onSteps={(steps, key) => patchTrack(pitched.id, (t) => ({ ...t, steps }), key)}
@@ -354,6 +374,12 @@ export function App() {
               onHit={hitPad} onRecording={setRecording} onQuantize={setQuantizeRec} onAssign={assignPad} onAssignSample={(i, sid) => assignSampleToPad(sid, i)} />
           )}
           {view === 'samples' && <SampleStudio project={project} lib={lib} transport={transport} onAssignPad={assignSampleToPad} onChop={chop} onBounce={bounce} setStatus={setStatus} />}
+          {view === 'arrange' && (
+            <ArrangementView project={project} songStep={songPlaying ? playStep : -1} songPlaying={songPlaying} loop={songLoop} onLoop={setSongLoop}
+              onPlaySong={playSong} onChange={(fn, key) => set(fn, key)} setStatus={setStatus} />
+          )}
+          {view === 'mixai' && <MixAssistant project={project} setStatus={setStatus} onApply={(l: Suggestion[]) => set((p) => applySuggestions(p, l))} />}
+          {view === 'export' && <ExportStudio project={project} download={download} setStatus={setStatus} onRestore={(p, n) => { set(p); setStatus(`Projekt wiederhergestellt (${n} Samples) – Sample-Bibliothek wird neu geladen`); void lib.reload(); }} />}
           {view === 'mixer' && <MixerView project={project} transport={transport} selected={track.id} onSelect={setActiveTrack} onTrack={setFader} onMixer={setMixer} onFx={setFx} />}
         </div>
         <div className="rightcol">
