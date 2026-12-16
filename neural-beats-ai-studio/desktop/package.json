@@ -1,14 +1,74 @@
 {
   "name": "neural-beats-desktop",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Electron-Hülle für NEURAL BEATS AI STUDIO",
   "main": "main.cjs",
   "scripts": {
     "start": "npm --prefix .. run build && electron .",
-    "smoke": "xvfb-run -a node smoke.mjs"
+    "smoke": "xvfb-run -a node smoke.mjs",
+    "stage": "npm --prefix .. run build && node stage.cjs",
+    "dist": "npm run stage && electron-builder --linux --publish never",
+    "pack": "npm run stage && electron-builder --dir --publish never",
+    "dist:win": "npm run stage && electron-builder --win --publish never",
+    "dist:mac": "npm run stage && electron-builder --mac --publish never"
   },
   "devDependencies": {
-    "electron": "^37.0.0"
-  }
+    "electron": "^37.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Neural Beats",
+  "homepage": "https://github.com/hfhector78-cell/ui-ux-pro-max-skill",
+  "license": "UNLICENSED",
+  "build": {
+    "appId": "ai.neuralbeats.studio",
+    "productName": "Neural Beats AI Studio",
+    "executableName": "neural-beats",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "lib.cjs",
+      "preload.cjs",
+      "keydialog.html",
+      "keydialog.js",
+      "dist/**",
+      "server/**",
+      "package.json"
+    ],
+    "asar": true,
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon.png",
+      "maintainer": "Neural Beats <noreply@example.com>",
+      "synopsis": "KI-Beatmaschine und DAW"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.music",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "electronDownload": {},
+    "publish": null
+  },
+  "desktopName": "neural-beats.desktop"
 }

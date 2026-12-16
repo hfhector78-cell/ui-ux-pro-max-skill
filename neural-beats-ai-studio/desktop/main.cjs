@@ -6,7 +6,9 @@ const { pathToFileURL } = require('node:url');
 const { mimeOf, resolveStatic, CSP, KeyStore, classifyUrl } = require('./lib.cjs');
 
 const ORIGIN = 'nb://app';
-const DIST = process.env.NB_DIST ? path.resolve(process.env.NB_DIST) : path.join(__dirname, '..', 'dist');
+// Gepackt liegen dist/ und server/ neben main.cjs (stage.cjs), im Entwicklungsmodus im Projektordner darüber.
+const ROOT = app.isPackaged ? __dirname : path.join(__dirname, '..');
+const DIST = process.env.NB_DIST ? path.resolve(process.env.NB_DIST) : path.join(ROOT, 'dist');
 if (process.env.NB_USERDATA) app.setPath('userData', path.resolve(process.env.NB_USERDATA));
 
 // Eigenes Schema = stabile Herkunft → IndexedDB (Autosave, Samples) bleibt zwischen Starts erhalten.
@@ -19,7 +21,7 @@ let keyWin;
 
 async function startBackend() {
   if (backend) await new Promise((r) => backend.server.close(r));
-  const { createApp } = await import(pathToFileURL(path.join(__dirname, '..', 'server', 'index.mjs')).href);
+  const { createApp } = await import(pathToFileURL(path.join(ROOT, 'server', 'index.mjs')).href);
   const apiKey = keyStore.get() || process.env.ANTHROPIC_API_KEY || undefined;
   const server = createApp({ apiKey, baseUrl: process.env.ANTHROPIC_BASE_URL || undefined, model: process.env.ANTHROPIC_MODEL || undefined });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

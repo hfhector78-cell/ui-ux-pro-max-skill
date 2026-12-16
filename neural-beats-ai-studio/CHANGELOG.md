@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 – Desktop-Installer (Linux)
+- `desktop/`: electron-builder (Konfiguration in `desktop/package.json`): Ziele AppImage + deb (gebaut), nsis/portable und dmg (konfiguriert, nicht gebaut). `stage.cjs` kopiert `dist/` und `server/` ins Paket; `main.cjs` findet sie über `app.isPackaged`. Icon `desktop/build/icon.png` (aus `public/icon.svg`).
+- `desktop/smoke.mjs` testet mit `NB_EXEC=<Programmdatei>` das gepackte Programm (entpacktes Verzeichnis, AppImage, deb): alle drei bestanden.
+- Fehler beim Bauen gefunden: ohne `publish: null` brach electron-builder nach dem deb mit `reading 'provider'` ab (Update-Metadaten ohne Publish-Ziel).
+
 ## 0.7.0 – Beginner-/Pro-Modus und Preset-Verwaltung
 - `core/uiMode.ts`: Modus (nur UI), sichtbare Ansichten, Rückfall auf den Sequencer, Hilfetexte. Modus-Schalter in der Topbar, gespeichert in `localStorage`.
 - `core/presets.ts`: Preset-Modell (Patch/Mixer/DNA+Fusion/Projekt), `cleanPreset` (Validierung/Klemmung), `capturePreset`, `applyPreset` (Locks, ein Undo-Schritt), JSON-Export/-Import (Größen-/Anzahl-Limits), Suche, 18 Werks-Presets.

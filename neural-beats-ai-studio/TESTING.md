@@ -26,3 +26,6 @@ Nicht automatisiert: Hörqualität, MIDI-Hardware, andere Browser.
 ## UI-Modus & Presets
 - Unit: `tests/phase6.test.ts`. Browser: `npm run test:ui` (Vite-Dev-Server, kein Backend nötig): Modus-Wechsel/Persistenz, Preset-Liste/Filter/Suche, Anwenden (Autosave geprüft), Undo, Speichern/Reload, Umbenennen, Export, Import mit Müll und Extremwerten.
 - Nicht geprüft: Klang der Werks-Presets (nur Werte/Validierung), Bedienung per Tastatur/Screenreader, andere Browser als Chromium.
+
+## Desktop-Pakete
+- `cd desktop && npm run dist`, dann z. B. `NB_EXEC=release/linux-unpacked/neural-beats xvfb-run -a node smoke.mjs` (für AppImage: `--appimage-extract` und `squashfs-root/neural-beats`; für deb: `dpkg -x` und `opt/Neural Beats AI Studio/neural-beats`). Geprüft: entpacktes Verzeichnis, AppImage (entpackt), deb (entpackt). **Nicht geprüft:** Installation per `dpkg -i`/apt, AppImage mit FUSE, Windows, macOS, Signierung, Auto-Update.

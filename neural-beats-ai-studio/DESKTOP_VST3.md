@@ -1,4 +1,4 @@
-> **Update 0.6.0:** Die Electron-Hülle ist gebaut (`desktop/`, siehe README). Installer, Signierung und Auto-Update fehlen weiterhin; VST3 bleibt nur bewertet.
+> **Update 0.6.0:** Die Electron-Hülle ist gebaut (`desktop/`, siehe README). Linux-Installer (AppImage/deb) sind gebaut; Windows-/macOS-Installer, Signierung und Auto-Update fehlen weiterhin; VST3 bleibt nur bewertet.
 
 # Desktop-Version und VST3 – Bewertung (Phase 5)
 

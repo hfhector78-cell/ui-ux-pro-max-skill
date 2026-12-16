@@ -21,7 +21,8 @@ await new Promise((r) => fake.listen(5301, '127.0.0.1', r));
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'nb-ud-'));
 const launch = (env = {}) => _electron.launch({
-  executablePath: electronPath, args: ['--no-sandbox', '--disable-gpu', path.resolve('main.cjs')],
+  // NB_EXEC=<gepackte Programmdatei> testet das Installer-Paket statt der Quellen.
+  executablePath: process.env.NB_EXEC || electronPath, args: process.env.NB_EXEC ? ['--no-sandbox', '--disable-gpu'] : ['--no-sandbox', '--disable-gpu', path.resolve('main.cjs')],
   env: { ...process.env, NB_USERDATA: userData, ANTHROPIC_API_KEY: '', ANTHROPIC_BASE_URL: 'http://127.0.0.1:5301', ...env },
 });
 const page1 = async (app) => { const p = await app.firstWindow(); await p.waitForSelector('button:has-text("Neuer Beat")', { timeout: 30000 }); return p; };
